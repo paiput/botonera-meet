@@ -16,6 +16,16 @@ Todo corre local en tu navegador. Los archivos se guardan en el almacenamiento d
 
 No hay paso de build. Después de cambiar código, tocá el botón de recargar de la extensión y recargá la pestaña de Meet.
 
+## Descarga
+
+Cada push a `main` arma el ZIP instalable y lo sube al release `latest` (ver `.github/workflows/publicar-descarga.yml`). El enlace no cambia:
+
+```
+https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip
+```
+
+Para armar el mismo ZIP a mano: `./scripts/pack.sh` lo deja en `dist/`.
+
 ## Usar
 
 1. Click en el ícono de la extensión para abrir la configuración y cargar botones.
