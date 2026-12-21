@@ -1,0 +1,44 @@
+name: Publicar descarga
+
+# En cada push a main arma el ZIP de la extensión y lo sube al release "latest".
+# El enlace de descarga no cambia nunca:
+#   https://github.com/<dueño>/<repo>/releases/latest/download/botonera-meet.zip
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-descarga
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Armar el ZIP
+        id: zip
+        run: |
+          ./scripts/pack.sh dist
+          echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Subir al release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.zip.outputs.version }}
+        run: |
+          title="Botonera para Meet $VERSION"
+          notes="Generado automáticamente desde el commit $GITHUB_SHA de main."
+          if gh release view latest >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release upload latest dist/botonera-meet.zip --clobber
+            gh release edit latest --title "$title" --notes "$notes" --latest
+          else
+            gh release create latest dist/botonera-meet.zip --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest
+          fi

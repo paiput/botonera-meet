@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Botonera</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div>
+        <h1>Botonera</h1>
+        <p class="lede">Botones para Google Meet: un clip que reemplaza tu cámara, o un fondo detrás tuyo.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="enabled">
+        <span class="track" aria-hidden="true"></span>
+        <span id="enabled-label">Activa</span>
+      </label>
+    </header>
+
+    <section class="settings" aria-label="Ajustes generales">
+      <label class="check">
+        <input type="checkbox" id="monitor">
+        <span>Escuchar yo también el audio de los clips</span>
+      </label>
+      <p class="hint" id="reload-hint" hidden>Recargá la pestaña de Meet para que el cambio de “Activa” tome efecto.</p>
+    </section>
+
+    <section aria-labelledby="buttons-title">
+      <div class="section-head">
+        <h2 id="buttons-title">Botones</h2>
+        <div class="add">
+          <button type="button" data-add="clip">+ Clip</button>
+          <button type="button" data-add="background">+ Fondo</button>
+          <button type="button" data-add="blur">+ Desenfoque</button>
+        </div>
+      </div>
+      <div id="buttons"></div>
+      <p class="empty" id="empty">Todavía no hay botones. Agregá un clip o un fondo para empezar.</p>
+    </section>
+
+    <section class="help" aria-labelledby="help-title">
+      <h2 id="help-title">Cómo se usa</h2>
+      <ol>
+        <li>Cargá tus botones acá. Se guardan solos, en esta computadora.</li>
+        <li>Entrá a una reunión de Meet (si ya estaba abierta, recargá la pestaña). Aparece el panel flotante “Botonera”.</li>
+        <li>Tocá un botón o usá su atajo. Un clip reemplaza tu cámara y tu micrófono y al terminar vuelve solo; tocarlo de nuevo lo corta. Un fondo queda puesto hasta que lo toques otra vez.</li>
+      </ol>
+      <p>Si el audio de un clip llega entrecortado, desactivá la <strong>cancelación de ruido</strong> en Meet (Configuración → Audio): está pensada para voz y filtra música y efectos.</p>
+      <p>Los atajos de cada botón funcionan con la pestaña de Meet en foco. Para dispararlos desde cualquier app, asigná atajos globales en <code>chrome://extensions/shortcuts</code> (los primeros 8 botones, en orden).</p>
+    </section>
+  </main>
+
+  <script src="../src/store.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
