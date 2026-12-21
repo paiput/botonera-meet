@@ -7,6 +7,10 @@ name: Publicar descarga
 on:
   push:
     branches: [main]
+    paths:
+      - extension/**
+      - scripts/pack.sh
+      - .github/workflows/publicar-descarga.yml
   workflow_dispatch:
 
 permissions:
@@ -26,7 +30,7 @@ jobs:
         id: zip
         run: |
           ./scripts/pack.sh dist
-          echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version extension/manifest.json)" >> "$GITHUB_OUTPUT"
 
       - name: Subir al release "latest"
         env:
