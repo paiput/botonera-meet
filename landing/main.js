@@ -1,286 +1,45 @@
 // Demo de la landing: imita lo que hace la extensión en Meet.
-// Los clips se dibujan en un canvas y el sonido se sintetiza, así no hay archivos que cargar.
+// El rectángulo de la derecha es "tu cámara": una ilustración, o tu cámara de
+// verdad si le das permiso. La botonera flota sobre la página y se arrastra
+// como en Meet. Los clips y fondos son archivos reales (assets/media/).
 (() => {
   'use strict';
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  // Exposure es la serif de paisanos.io (ver styles.css); Söhne, la sans.
-  const DISPLAY_FONT = 'exposure, Georgia, serif';
-  const TEXT_FONT = 'sohne, "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const $ = (id) => document.getElementById(id);
+  const self = $('self');
+  const camera = $('camera');
+  const padsEl = $('pads');
+  const panel = $('panel');
+  if (!self || !camera || !padsEl || !panel) return;
 
-  const self = document.getElementById('self');
-  const canvas = document.getElementById('clip');
-  const padsEl = document.getElementById('pads');
-  const statusEl = document.getElementById('status');
-  const micBadge = document.getElementById('mic-badge');
-  const callMic = document.getElementById('call-mic');
-  if (!self || !canvas || !padsEl) return;
-  const ctx = canvas.getContext('2d');
-
-  // ---------- Sonido ----------
-
-  let audio = null;
-
-  function getAudio() {
-    if (!audio) {
-      const Ctor = window.AudioContext || window.webkitAudioContext;
-      if (!Ctor) return null;
-      const ac = new Ctor();
-      const master = ac.createGain();
-      master.gain.value = 0.5;
-      master.connect(ac.destination);
-      audio = { ac, master };
-    }
-    if (audio.ac.state === 'suspended') audio.ac.resume();
-    return audio;
-  }
-
-  function noiseBuffer(ac, seconds, fill) {
-    const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
-    fill(buffer.getChannelData(0), ac.sampleRate);
-    return buffer;
-  }
-
-  function tone(ac, out, { type = 'sine', from, to = from, start, length, peak }) {
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(from, start);
-    osc.frequency.exponentialRampToValueAtTime(to, start + length);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(peak, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    osc.connect(gain).connect(out);
-    osc.start(start);
-    osc.stop(start + length + 0.05);
-  }
-
-  const SOUNDS = {
-    aplausos(ac, out, t0) {
-      const length = 3.1;
-      const buffer = noiseBuffer(ac, length, (data, rate) => {
-        const tau = rate * 0.006;
-        const burst = Math.floor(rate * 0.03);
-        for (let n = 0; n < 520; n++) {
-          const at = Math.pow(Math.random(), 0.8) * (length - 0.25);
-          const fade = Math.min(1, at / 0.3) * Math.min(1, (length - at) / 1.1);
-          const amp = (0.25 + Math.random() * 0.55) * fade;
-          const s0 = Math.floor(at * rate);
-          for (let i = 0; i < burst && s0 + i < data.length; i++) {
-            data[s0 + i] += (Math.random() * 2 - 1) * Math.exp(-i / tau) * amp;
-          }
-        }
-      });
-      const src = ac.createBufferSource();
-      const band = ac.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.value = 1900;
-      band.Q.value = 0.6;
-      const gain = ac.createGain();
-      gain.gain.value = 0.55;
-      src.buffer = buffer;
-      src.connect(band).connect(gain).connect(out);
-      src.start(t0);
-    },
-
-    badum(ac, out, t0) {
-      tone(ac, out, { from: 190, to: 95, start: t0, length: 0.22, peak: 0.9 });
-      tone(ac, out, { from: 150, to: 70, start: t0 + 0.28, length: 0.26, peak: 0.9 });
-      const hit = t0 + 0.75;
-      const src = ac.createBufferSource();
-      src.buffer = noiseBuffer(ac, 1.2, (data, rate) => {
-        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rate * 0.28));
-      });
-      const high = ac.createBiquadFilter();
-      high.type = 'highpass';
-      high.frequency.value = 5200;
-      const gain = ac.createGain();
-      gain.gain.value = 0.5;
-      src.connect(high).connect(gain).connect(out);
-      src.start(hit);
-      tone(ac, out, { type: 'triangle', from: 220, to: 120, start: hit, length: 0.12, peak: 0.5 });
-    },
-
-    bocina(ac, out, t0) {
-      const low = ac.createBiquadFilter();
-      low.type = 'lowpass';
-      low.frequency.value = 2600;
-      low.connect(out);
-      for (const [at, length] of BLASTS) {
-        const start = t0 + at;
-        const gain = ac.createGain();
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.11, start + 0.015);
-        gain.gain.setValueAtTime(0.11, start + length - 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-        gain.connect(low);
-        for (const freq of [392, 494, 587]) {
-          const osc = ac.createOscillator();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(freq * 1.03, start);
-          osc.frequency.exponentialRampToValueAtTime(freq, start + 0.06);
-          if (length > 0.5) osc.frequency.exponentialRampToValueAtTime(freq * 0.93, start + length);
-          osc.connect(gain);
-          osc.start(start);
-          osc.stop(start + length + 0.05);
-        }
-      }
-    },
-
-    vuelvo(ac, out, t0) {
-      tone(ac, out, { type: 'triangle', from: 784, start: t0, length: 0.45, peak: 0.28 });
-      tone(ac, out, { type: 'triangle', from: 523, start: t0 + 0.16, length: 0.7, peak: 0.28 });
-    },
-  };
-
-  // ---------- Clips dibujados ----------
-
-  const BLASTS = [[0, 0.16], [0.26, 0.16], [0.52, 1.25]];
-  const CONFETTI_COLORS = ['#fff', '#ffe600', '#0038a8', '#18e07a', '#000'];
-  const confetti = Array.from({ length: 64 }, (_, i) => ({
-    x: (i * 0.6180339887) % 1,
-    y: (i * 0.3819660113) % 1,
-    speed: 0.22 + ((i * 7) % 10) / 22,
-    size: 0.018 + ((i * 3) % 5) / 260,
-    spin: 2 + (i % 5),
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-  }));
-
-  function displayFont(px, family = DISPLAY_FONT, weight = 400) {
-    ctx.font = `${weight} ${Math.round(px)}px ${family}`;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = `${(-0.03 * px).toFixed(1)}px`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-  }
-
-  function pop(t, at, length = 0.14) {
-    if (t < at) return 0;
-    const k = Math.min(1, (t - at) / length);
-    return 1.35 - 0.35 * (1 - Math.pow(1 - k, 3));
-  }
-
-  const DRAW = {
-    aplausos(t, w, h, still) {
-      ctx.fillStyle = '#e31b23';
-      ctx.fillRect(0, 0, w, h);
-      for (const p of confetti) {
-        const y = ((p.y + (still ? 0 : t * p.speed)) % 1.1) * h - h * 0.05;
-        const size = p.size * w;
-        ctx.save();
-        ctx.translate(p.x * w, y);
-        ctx.rotate(still ? p.spin : t * p.spin + p.spin);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-size / 2, -size / 4, size, size / 2);
-        ctx.restore();
-      }
-      const scale = still ? 1 : 1 + 0.035 * Math.sin(t * 13);
-      ctx.save();
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(scale, scale);
-      displayFont(w * 0.15);
-      ctx.fillStyle = '#fff';
-      ctx.fillText('¡BRAVO!', 0, 0);
-      ctx.restore();
-    },
-
-    badum(t, w, h, still) {
-      ctx.fillStyle = '#ff5f00';
-      ctx.fillRect(0, 0, w, h);
-      const words = [['BA', 0, 0.2], ['DUM', 0.28, 0.5], ['TSS', 0.75, 0.82]];
-      if (still || t >= 0.75) {
-        const k = still ? 1 : Math.min(1, (t - 0.75) / 0.5);
-        ctx.save();
-        ctx.translate(w * 0.82, h * 0.5);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${0.9 * (still ? 0.5 : 1 - k * 0.6)})`;
-        ctx.lineWidth = w * 0.008;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 12; i++) {
-          const angle = (i / 12) * Math.PI * 2;
-          const r0 = w * (0.12 + 0.04 * k);
-          const r1 = w * (0.15 + 0.09 * k);
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(angle) * r0, Math.sin(angle) * r0);
-          ctx.lineTo(Math.cos(angle) * r1, Math.sin(angle) * r1);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-      for (const [word, at, x] of words) {
-        const scale = still ? 1 : pop(t, at);
-        if (!scale) continue;
-        ctx.save();
-        ctx.translate(w * x, h / 2);
-        ctx.scale(scale, scale);
-        displayFont(w * 0.1);
-        ctx.fillStyle = '#000';
-        ctx.fillText(word, 0, 0);
-        ctx.restore();
-      }
-    },
-
-    bocina(t, w, h, still) {
-      ctx.fillStyle = '#ffe600';
-      ctx.fillRect(0, 0, w, h);
-      ctx.lineWidth = w * 0.012;
-      ctx.strokeStyle = '#000';
-      let blowing = still;
-      for (const [at, length] of BLASTS) {
-        if (t >= at && t < at + length) blowing = true;
-        const rings = length > 0.5 ? 4 : 1;
-        for (let i = 0; i < rings; i++) {
-          const age = (still ? 0.25 + i * 0.12 : t - at - i * 0.28);
-          if (age < 0 || age > 0.9) continue;
-          ctx.globalAlpha = 1 - age / 0.9;
-          ctx.beginPath();
-          ctx.arc(w / 2, h / 2, w * (0.16 + age * 0.5), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-      ctx.globalAlpha = 1;
-      const shake = blowing && !still ? Math.sin(t * 90) * w * 0.006 : 0;
-      displayFont(w * 0.14);
-      ctx.fillStyle = '#000';
-      ctx.fillText('¡EPAAA!', w / 2 + shake, h / 2);
-    },
-
-    vuelvo(t, w, h, still) {
-      ctx.fillStyle = '#0038a8';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255, 255, 255, .1)';
-      const offset = still ? 0 : (t * w * 0.04) % (w * 0.16);
-      for (let x = -h; x < w + h; x += w * 0.16) {
-        ctx.beginPath();
-        ctx.moveTo(x + offset, h);
-        ctx.lineTo(x + offset + h, 0);
-        ctx.lineTo(x + offset + h + w * 0.08, 0);
-        ctx.lineTo(x + offset + w * 0.08, h);
-        ctx.fill();
-      }
-      displayFont(w * 0.115);
-      ctx.fillStyle = '#fff';
-      ctx.fillText('YA VUELVO', w / 2, h * 0.46);
-      const dots = still ? 3 : 1 + (Math.floor(t * 1.6) % 3);
-      displayFont(w * 0.042, TEXT_FONT, 500);
-      ctx.fillStyle = '#ffe600';
-      ctx.fillText('Fui a buscar un café' + '.'.repeat(dots), w / 2, h * 0.68);
-    },
-  };
+  const statusEl = $('status');
+  const micBadge = $('mic-badge');
+  const camOn = $('cam-on');
+  const camOff = $('cam-off');
+  const camPrompt = $('cam-prompt');
+  const camNote = $('cam-note');
+  const ctx = camera.getContext('2d');
 
   // ---------- Botones ----------
 
+  const MEDIA = 'assets/media/';
   const PADS = [
-    { id: 'aplausos', kind: 'clip', label: 'Aplausos', color: '#e31b23', duration: 3.1 },
-    { id: 'badum', kind: 'clip', label: 'Ba dum tss', color: '#ff5f00', ink: '#000', duration: 2 },
-    { id: 'bocina', kind: 'clip', label: 'Bocina', color: '#ffe600', ink: '#000', duration: 2 },
-    { id: 'vuelvo', kind: 'clip', label: 'Ya vuelvo', color: '#0038a8', loop: true },
-    { id: 'playa', kind: 'background', label: 'Playa', color: '#18e07a', ink: '#000' },
-    { id: 'blur', kind: 'background', label: 'Desenfoque', color: '#8b8d98', ink: '#000' },
+    { id: 'aplausos', kind: 'clip', label: 'Aplausos', color: '#e31b23', type: 'video', src: MEDIA + 'aplausos.mp4' },
+    { id: 'gato', kind: 'clip', label: 'Gato', color: '#ff5f00', type: 'video', src: MEDIA + 'gato.mp4' },
+    { id: 'vuelvo', kind: 'clip', label: 'Ya vuelvo', color: '#0038a8', type: 'image', src: MEDIA + 'ya-vuelvo.jpg' },
+    { id: 'playa', kind: 'background', label: 'Playa', color: '#18e07a', type: 'video', src: MEDIA + 'playa.mp4' },
+    { id: 'espacio', kind: 'background', label: 'Espacio', color: '#7b0fd6', type: 'image', src: MEDIA + 'espacio.jpg' },
+    { id: 'blur', kind: 'blur', label: 'Desenfoque', color: '#8b8d98' },
   ];
 
-  let takeover = null; // { pad, startedAt, voice }
-  let background = null; // pad
-  let frame = 0;
-  let statusTimer = 0;
+  // Texto negro o blanco según el contraste con el color del botón (igual que la extensión).
+  function inkFor(color) {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(color.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff';
+  }
 
   function node(tag, className, text) {
     const el = document.createElement(tag);
@@ -289,11 +48,30 @@
     return el;
   }
 
+  function mediaFor(pad) {
+    const el = document.createElement(pad.type === 'video' ? 'video' : 'img');
+    el.className = pad.kind === 'clip' ? 'clip-media' : 'bg-media';
+    el.setAttribute('aria-hidden', 'true');
+    if (pad.type === 'video') {
+      el.preload = 'auto';
+      el.playsInline = true;
+      if (pad.kind === 'background') {
+        el.muted = true;
+        el.loop = true;
+      }
+    } else {
+      el.alt = '';
+      el.decoding = 'async';
+    }
+    el.src = pad.src;
+    return el;
+  }
+
   PADS.forEach((pad, index) => {
     const button = node('button', 'pad');
     button.type = 'button';
     button.style.setProperty('--c', pad.color);
-    if (pad.ink) button.style.setProperty('--on', pad.ink);
+    button.style.setProperty('--on', inkFor(pad.color));
     button.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-keyshortcuts', String(index + 1));
     const foot = node('span', 'pad-foot');
@@ -302,9 +80,23 @@
     pad.bar = node('span', 'pad-bar');
     button.append(node('span', 'pad-name', pad.label), foot, pad.bar);
     button.addEventListener('click', () => trigger(pad));
-    pad.el = button;
+    pad.button = button;
     padsEl.append(button);
+
+    if (pad.src) {
+      pad.media = mediaFor(pad);
+      // Los fondos van debajo de la ilustración; los clips, arriba de todo.
+      if (pad.kind === 'clip') self.insertBefore(pad.media, self.querySelector('.nametag'));
+      else self.prepend(pad.media);
+    }
   });
+
+  // ---------- Estado ----------
+
+  let takeover = null; // pad del clip que está saliendo
+  let background = null; // pad del fondo o desenfoque activo
+  let statusTimer = 0;
+  let frame = 0;
 
   function say(text, thenIdleIn = 0) {
     clearTimeout(statusTimer);
@@ -314,100 +106,292 @@
 
   function idleText() {
     if (!background) return 'En vivo: tu cámara y tu micrófono.';
-    return background.id === 'blur'
+    return background.kind === 'blur'
       ? 'En vivo, con el fondo desenfocado. Tocá “Desenfoque” de nuevo para sacarlo.'
       : `En vivo, con el fondo “${background.label}”. Tocalo de nuevo para sacarlo.`;
   }
 
+  function setOn(pad, on) {
+    pad.button.classList.toggle('on', on);
+    pad.button.setAttribute('aria-pressed', String(on));
+  }
+
   function setMuted(muted) {
     micBadge.classList.toggle('muted', muted);
-    callMic.classList.toggle('muted', muted);
   }
 
-  function setOn(pad, on) {
-    pad.el.classList.toggle('on', on);
-    pad.el.setAttribute('aria-pressed', String(on));
+  function note(text) {
+    camNote.textContent = text || '';
+    camNote.hidden = !text;
   }
 
-  function sizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(rect.width * dpr));
-    const h = Math.max(1, Math.round(rect.height * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-  }
-
-  function tick() {
-    if (!takeover) return;
-    const { pad, startedAt } = takeover;
-    const t = (performance.now() - startedAt) / 1000;
-    if (!pad.loop && t >= pad.duration) {
-      stopTakeover(true);
-      return;
-    }
-    sizeCanvas();
-    DRAW[pad.id](t, canvas.width, canvas.height, reducedMotion.matches);
-    pad.bar.style.transform = pad.loop ? 'scaleX(0)' : `scaleX(${Math.min(1, t / pad.duration)})`;
-    frame = requestAnimationFrame(tick);
-  }
+  // ---------- Clips ----------
 
   function startTakeover(pad) {
     if (takeover) stopTakeover(false);
-    let voice = null;
-    const a = getAudio();
-    if (a && SOUNDS[pad.id]) {
-      voice = a.ac.createGain();
-      voice.connect(a.master);
-      SOUNDS[pad.id](a.ac, voice, a.ac.currentTime + 0.02);
-    }
-    takeover = { pad, startedAt: performance.now(), voice };
+    takeover = pad;
     self.classList.add('playing');
+    pad.media.classList.add('shown');
     setMuted(true);
     setOn(pad, true);
-    say(pad.loop
-      ? `Sale “${pad.label}” en lugar de tu cámara, con el micrófono silenciado. Queda hasta que lo toques de nuevo.`
-      : `Sale “${pad.label}” en lugar de tu cámara. Tu micrófono está silenciado.`);
-    cancelAnimationFrame(frame);
-    tick();
+    if (pad.type === 'video') {
+      pad.media.currentTime = 0;
+      pad.media.muted = false;
+      pad.media.onended = () => stopTakeover(true);
+      pad.media.play().catch(() => {});
+      say(`Sale “${pad.label}” en lugar de tu cámara. Tu micrófono está silenciado.`);
+    } else {
+      say(`Sale “${pad.label}” en lugar de tu cámara, con el micrófono silenciado. Queda hasta que lo toques de nuevo.`);
+    }
+    schedule();
   }
 
   function stopTakeover(finished) {
-    if (!takeover) return;
-    const { pad, voice } = takeover;
+    const pad = takeover;
+    if (!pad) return;
     takeover = null;
-    cancelAnimationFrame(frame);
-    if (voice && audio) {
-      const now = audio.ac.currentTime;
-      voice.gain.setTargetAtTime(0, now, 0.015);
-      setTimeout(() => voice.disconnect(), 200);
+    if (pad.type === 'video') {
+      pad.media.onended = null;
+      pad.media.pause();
     }
-    self.classList.remove('playing');
+    pad.media.classList.remove('shown');
     pad.bar.style.transform = 'scaleX(0)';
+    self.classList.remove('playing');
     setMuted(false);
     setOn(pad, false);
     say(finished ? 'Terminó el clip. Volvieron solos tu cámara y tu micrófono.' : 'Clip cortado. Volvieron tu cámara y tu micrófono.', 2600);
   }
 
+  // ---------- Fondos ----------
+
   function setBackground(pad) {
-    if (background) setOn(background, false);
-    background = background === pad ? null : pad;
+    const previous = background;
+    background = previous === pad ? null : pad;
+    if (previous) {
+      setOn(previous, false);
+      if (previous.media) {
+        previous.media.classList.remove('shown');
+        if (previous.type === 'video') previous.media.pause();
+      }
+    }
     if (background) {
       setOn(background, true);
-      self.dataset.bg = background.id;
+      if (background.media) {
+        background.media.classList.add('shown');
+        if (background.type === 'video') background.media.play().catch(() => {});
+      }
+      self.dataset.bg = background.kind;
+      if (stream) loadSegmenter();
     } else {
       delete self.dataset.bg;
     }
     if (!takeover) say(background ? idleText() : 'Fondo sacado. Volvió tu cámara tal cual.', background ? 0 : 2600);
+    schedule();
   }
 
   function trigger(pad) {
-    if (pad.kind === 'background') return setBackground(pad);
-    if (takeover && takeover.pad === pad) return stopTakeover(false);
-    startTakeover(pad);
+    if (pad.kind === 'clip') {
+      if (takeover === pad) stopTakeover(false);
+      else startTakeover(pad);
+    } else {
+      setBackground(pad);
+    }
   }
+
+  // ---------- Cámara real ----------
+
+  let stream = null;
+  const cameraVideo = document.createElement('video');
+  cameraVideo.muted = true;
+  cameraVideo.playsInline = true;
+
+  async function startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      note('Este navegador no deja usar la cámara desde la página.');
+      return;
+    }
+    camOn.disabled = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        audio: false,
+      });
+    } catch (error) {
+      camOn.disabled = false;
+      note(error && error.name === 'NotAllowedError'
+        ? 'No diste permiso para la cámara. La demo sigue con la ilustración.'
+        : 'No se pudo abrir la cámara. La demo sigue con la ilustración.');
+      return;
+    }
+    cameraVideo.srcObject = stream;
+    await cameraVideo.play().catch(() => {});
+    camOn.disabled = false;
+    camPrompt.hidden = true;
+    camOff.hidden = false;
+    note('');
+    self.classList.add('live');
+    if (background && background.kind !== 'clip') loadSegmenter();
+    say('En vivo: tu cámara de verdad. Probá un fondo o un clip.');
+    schedule();
+  }
+
+  function stopCamera() {
+    if (stream) for (const track of stream.getTracks()) track.stop();
+    stream = null;
+    cameraVideo.srcObject = null;
+    self.classList.remove('live');
+    camPrompt.hidden = false;
+    camOff.hidden = true;
+    note('');
+    say('Cámara apagada. La demo sigue con la ilustración.', 2600);
+  }
+
+  camOn.addEventListener('click', startCamera);
+  camOff.addEventListener('click', stopCamera);
+  window.addEventListener('pagehide', () => { if (stream) stopCamera(); });
+
+  // ---------- Recorte de la silueta ----------
+  // El mismo modelo que usa la extensión (MediaPipe, selfie_segmenter), cargado
+  // desde jsDelivr y Google solo cuando hace falta: la primera vez que se usa un
+  // fondo con la cámara prendida. Corre en el navegador; la imagen no sale.
+
+  const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+  const MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+  const LOW = 0.35;
+  const HIGH = 0.7;
+
+  const seg = { state: 'idle', segmenter: null, mask: null, maskCtx: null, image: null, last: 0 };
+
+  function loadSegmenter() {
+    if (seg.state !== 'idle') return;
+    seg.state = 'loading';
+    note('Cargando el recorte de fondo…');
+    (async () => {
+      const vision = await import(`${MP}/vision_bundle.mjs`);
+      const fileset = await vision.FilesetResolver.forVisionTasks(`${MP}/wasm`);
+      const create = (delegate) => vision.ImageSegmenter.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: MODEL, delegate },
+        runningMode: 'VIDEO',
+        outputConfidenceMasks: true,
+        outputCategoryMask: false,
+      });
+      seg.segmenter = await create('GPU').catch(() => create('CPU'));
+      seg.state = 'ready';
+      note('');
+      schedule();
+    })().catch(() => {
+      seg.state = 'error';
+      note('No se pudo cargar el recorte de fondo.');
+    });
+  }
+
+  function writeMask(mask) {
+    const { width, height } = mask;
+    if (!seg.mask || seg.mask.width !== width || seg.mask.height !== height) {
+      seg.mask = new OffscreenCanvas(width, height);
+      seg.maskCtx = seg.mask.getContext('2d');
+      seg.image = seg.maskCtx.createImageData(width, height);
+    }
+    const confidence = mask.getAsFloat32Array();
+    const pixels = seg.image.data;
+    const scale = 255 / (HIGH - LOW);
+    for (let i = 0, p = 3; i < confidence.length; i++, p += 4) {
+      const alpha = (confidence[i] - LOW) * scale;
+      pixels[p] = alpha < 0 ? 0 : alpha > 255 ? 255 : alpha;
+    }
+    seg.maskCtx.putImageData(seg.image, 0, 0);
+  }
+
+  function segment(source) {
+    if (seg.state !== 'ready') return null;
+    seg.last = Math.max(seg.last + 1, Math.round(performance.now()));
+    try {
+      seg.segmenter.segmentForVideo(source, seg.last, (result) => {
+        const masks = result.confidenceMasks;
+        if (masks && masks.length) writeMask(masks[masks.length - 1]);
+      });
+    } catch {
+      return null;
+    }
+    return seg.mask;
+  }
+
+  // ---------- Dibujo ----------
+
+  const person = document.createElement('canvas');
+  const personCtx = person.getContext('2d');
+
+  function sourceSize(source) {
+    if (source instanceof HTMLVideoElement) return [source.videoWidth, source.videoHeight];
+    if (source instanceof HTMLImageElement) return [source.naturalWidth, source.naturalHeight];
+    return [source.width, source.height];
+  }
+
+  // Dibuja `source` cubriendo todo el lienzo, recortando lo que sobra (object-fit: cover).
+  function drawCover(target, source, w, h) {
+    const [sw, sh] = sourceSize(source);
+    if (!sw || !sh) return;
+    const scale = Math.max(w / sw, h / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    target.drawImage(source, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  }
+
+  function sizeCanvas() {
+    const rect = camera.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    for (const canvas of [camera, person]) {
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+    return [w, h];
+  }
+
+  function drawCamera() {
+    const [w, h] = sizeCanvas();
+    if (cameraVideo.readyState < 2) return;
+    const mask = background ? segment(cameraVideo) : null;
+    ctx.filter = 'none';
+    if (!mask) {
+      drawCover(ctx, cameraVideo, w, h);
+      return;
+    }
+    if (background.kind === 'blur') {
+      ctx.filter = `blur(${Math.round(w / 90)}px)`;
+      drawCover(ctx, cameraVideo, w, h);
+      ctx.filter = 'none';
+    } else {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, w, h);
+      drawCover(ctx, background.media, w, h);
+    }
+    personCtx.globalCompositeOperation = 'copy';
+    drawCover(personCtx, cameraVideo, w, h);
+    personCtx.globalCompositeOperation = 'destination-in';
+    drawCover(personCtx, mask, w, h);
+    personCtx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(person, 0, 0);
+  }
+
+  function tick() {
+    frame = 0;
+    if (takeover && takeover.type === 'video') {
+      const { currentTime, duration } = takeover.media;
+      takeover.bar.style.transform = `scaleX(${duration ? Math.min(1, currentTime / duration) : 0})`;
+    }
+    if (stream && !takeover) drawCamera();
+    if (stream || (takeover && takeover.type === 'video')) schedule();
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  // ---------- Teclado ----------
 
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
@@ -417,9 +401,87 @@
     if (pad) trigger(pad);
   });
 
-  window.addEventListener('resize', () => {
-    if (takeover) sizeCanvas();
+  // ---------- Botonera flotante ----------
+  // Como en Meet: se arrastra desde la cabecera, se minimiza y queda siempre dentro de la ventana.
+
+  const head = $('panel-head');
+  const collapse = $('panel-collapse');
+  const position = { x: 0, y: 0 };
+  const MARGIN = 8;
+
+  function place() {
+    const rect = panel.getBoundingClientRect();
+    const maxX = Math.max(MARGIN, window.innerWidth - rect.width - MARGIN);
+    const maxY = Math.max(MARGIN, window.innerHeight - rect.height - MARGIN);
+    position.x = Math.min(Math.max(MARGIN, position.x), maxX);
+    position.y = Math.min(Math.max(MARGIN, position.y), maxY);
+    panel.style.transform = `translate(${Math.round(position.x)}px, ${Math.round(position.y)}px)`;
+  }
+
+  // Al cargar, la botonera se apoya sobre la esquina inferior derecha de la cámara, asomando
+  // por debajo; en pantallas angostas, abajo a la izquierda, arriba de la barra de descarga.
+  function initialPlace() {
+    const rect = panel.getBoundingClientRect();
+    const cam = self.getBoundingClientRect();
+    if (window.innerWidth > 760 && cam.bottom > 0 && cam.top < window.innerHeight) {
+      position.x = cam.right - rect.width + 24;
+      position.y = cam.bottom - rect.height * 0.6;
+    } else {
+      // Debajo del texto de la cámara si entra; si no, abajo de todo.
+      const wrap = self.parentElement.getBoundingClientRect();
+      position.x = 16;
+      position.y = Math.min(wrap.bottom + 12, window.innerHeight - rect.height - 76);
+    }
+    place();
+    panel.classList.add('placed');
+  }
+
+  let drag = null;
+  head.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || event.target.closest('button')) return;
+    drag = { dx: event.clientX - position.x, dy: event.clientY - position.y };
+    head.setPointerCapture(event.pointerId);
+    panel.classList.add('dragging');
   });
+  head.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    position.x = event.clientX - drag.dx;
+    position.y = event.clientY - drag.dy;
+    place();
+  });
+  const endDrag = () => {
+    drag = null;
+    panel.classList.remove('dragging');
+  };
+  head.addEventListener('pointerup', endDrag);
+  head.addEventListener('pointercancel', endDrag);
+
+  // Se minimiza hacia abajo: el borde inferior queda donde estaba.
+  function setCollapsed(collapsed) {
+    const bottom = position.y + panel.getBoundingClientRect().height;
+    panel.classList.toggle('collapsed', collapsed);
+    position.y = bottom - panel.getBoundingClientRect().height;
+    collapse.setAttribute('aria-expanded', String(!collapsed));
+    collapse.setAttribute('aria-label', collapsed ? 'Expandir botonera' : 'Minimizar botonera');
+    place();
+  }
+
+  // Mientras no la toques, se minimiza sola cuando la cámara sale de la pantalla
+  // y se vuelve a abrir cuando aparece, para no tapar el resto de la página.
+  let touched = false;
+  collapse.addEventListener('click', () => {
+    touched = true;
+    setCollapsed(!panel.classList.contains('collapsed'));
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!touched && panel.classList.contains('placed')) setCollapsed(!entry.isIntersecting);
+    }, { threshold: 0.15 }).observe(self);
+  }
+
+  window.addEventListener('resize', place);
+  if (document.readyState === 'complete') initialPlace();
+  else window.addEventListener('load', initialPlace, { once: true });
 
   // ---------- Datos de la última versión ----------
   // El ZIP se regenera en cada push a main del repo; acá solo se actualiza
