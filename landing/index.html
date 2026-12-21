@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Botonera para Meet</title>
-  <meta name="description" content="Extensión de Chrome que le suma una botonera a Google Meet: tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
+  <title data-i18n="title">Botonera para Meet</title>
+  <meta name="description" data-i18n-attr="content:description" content="Extensión de Chrome que le suma una botonera a Google Meet: tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
   <meta name="theme-color" content="#fafafa">
-  <meta property="og:title" content="Botonera para Meet">
-  <meta property="og:description" content="Tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
+  <meta property="og:title" data-i18n-attr="content:title" content="Botonera para Meet">
+  <meta property="og:description" data-i18n-attr="content:ogDescription" content="Tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botonera.lucaspiputto.com/">
   <link rel="icon" type="image/png" href="assets/icon-48.png">
@@ -16,17 +16,31 @@
   <link rel="preload" as="font" type="font/woff2" href="https://www.paisanos.io/_next/static/immutable/media/Soehne_Kraftig.p.2q8j3n_aw5lp8.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="https://www.paisanos.io/_next/static/immutable/media/Exposure_Neg30.23r_ekm-bpy3m.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Español si el navegador está en español; si no, inglés. ?lang=es|en lo fuerza.
+    // La página se oculta un instante mientras i18n.js cambia los textos, para que no parpadee.
+    (function () {
+      var forced = /[?&]lang=(es|en)\b/.exec(location.search);
+      var lang = forced ? forced[1] : ((navigator.languages && navigator.languages[0]) || navigator.language || 'es');
+      if (/^es\b/i.test(lang)) return;
+      var root = document.documentElement;
+      root.lang = 'en';
+      root.classList.add('i18n-pending');
+      setTimeout(function () { root.classList.remove('i18n-pending'); }, 2000);
+    })();
+  </script>
+  <style>.i18n-pending body { visibility: hidden; }</style>
 </head>
 <body>
-  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <a class="skip" href="#contenido" data-i18n="skip">Saltar al contenido</a>
 
   <header class="top">
-    <a class="logo" href="#" aria-label="Botonera para Meet, inicio"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a>
-    <nav class="nav" aria-label="Principal">
-      <a href="#botones">Qué hace</a>
-      <a href="#instalar">Cómo se instala</a>
-      <a href="#atajos">Atajos</a>
-      <a href="#preguntas">Preguntas</a>
+    <a class="logo" href="#" aria-label="Botonera para Meet, inicio" data-i18n-attr="aria-label:home"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a>
+    <nav class="nav" aria-label="Principal" data-i18n-attr="aria-label:navLabel">
+      <a href="#botones" data-i18n="navWhat">Qué hace</a>
+      <a href="#instalar" data-i18n="navInstall">Cómo se instala</a>
+      <a href="#atajos" data-i18n="navShortcuts">Atajos</a>
+      <a href="#preguntas" data-i18n="navFaq">Preguntas</a>
     </nav>
   </header>
 
@@ -34,19 +48,18 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 class="wordmark" id="hero-title"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span><sup>Meet</sup></h1>
-        <p class="intro-title">Una botonera para hacer más divertidas tus meets</p>
-        <p class="intro-text">Extensión de Chrome para Google Meet. Tocás un botón y tu cámara pasa a ser un clip con su audio, o un fondo nuevo detrás tuyo. Al terminar vuelven solos tu cámara y tu micrófono.</p>
+        <p class="intro-title" data-i18n="tagline">La botonera paisana para tus reuniones</p>
         <div class="cta">
           <a class="btn" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Descargar la extensión
+            <span data-i18n="download">Descargar la extensión</span>
           </a>
-          <a class="text-link" href="#instalar">Cómo se instala</a>
+          <a class="text-link" href="#instalar" data-i18n="navInstall">Cómo se instala</a>
         </div>
       </div>
 
       <div class="cam-wrap">
-        <div class="cam" id="self" aria-label="Tu cámara en la demo" role="img">
+        <div class="cam" id="self" aria-label="Tu cámara en la demo" data-i18n-attr="aria-label:camLabel" role="img">
           <svg class="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g class="scene-room">
               <rect width="320" height="180" fill="#cfd6da"/>
@@ -101,54 +114,55 @@
           <span class="nametag">
             <span class="mic-badge" id="mic-badge" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11.5a6 6 0 0012 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mic-slash" d="M5 4l14 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-              </span>
-            Vos
+            </span>
+            <span data-i18n="you">Vos</span>
           </span>
 
           <div class="cam-prompt" id="cam-prompt">
             <button class="btn btn-light" type="button" id="cam-on">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="12" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 11l5-3v8l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              Probar con mi cámara
+              <span data-i18n="camOn">Probar con mi cámara</span>
             </button>
-            <p>La imagen no sale de tu navegador: no se graba ni se sube.</p>
+            <p data-i18n="camPrivacy">La imagen no sale de tu navegador: no se graba ni se sube.</p>
           </div>
-          <button class="cam-off" type="button" id="cam-off" hidden>Apagar cámara</button>
+          <button class="cam-off" type="button" id="cam-off" data-i18n="camOff" hidden>Apagar cámara</button>
+          <p class="sound-tag" id="sound-tag" hidden></p>
           <p class="cam-note" id="cam-note" hidden></p>
         </div>
-        <p class="cam-caption">Tocá un botón de la botonera o usá las teclas 1 a 6. Podés moverla arrastrándola de arriba.</p>
-        <p class="sr-only" id="status" role="status">En vivo: tu cámara y tu micrófono.</p>
+        <p class="cam-caption" data-i18n="caption">Tocá un botón de la botonera o usá las teclas 1 a 6. Podés moverla arrastrándola de arriba.</p>
+        <p class="sr-only" id="status" role="status" data-i18n="statusIdle">En vivo: tu cámara y tu micrófono.</p>
       </div>
     </section>
 
     <section class="section" id="botones" aria-labelledby="botones-title">
       <div class="column">
-        <h2 id="botones-title">Tres tipos de botón</h2>
-        <p class="lead">Cada botón lleva el nombre, el color, el archivo y el atajo que quieras. Armás la botonera una vez y queda guardada.</p>
+        <h2 id="botones-title" data-i18n="kindsTitle">Tres tipos de botón</h2>
+        <p class="lead" data-i18n="kindsLead">Cada botón lleva el nombre, el color, el archivo y el atajo que quieras. Armás la botonera una vez y queda guardada.</p>
       </div>
 
       <div class="kinds">
         <article class="kind">
           <div class="kind-tile" style="--c:#e31b23">
             <span class="kind-glyph" aria-hidden="true">▶</span>
-            <h3>Clip</h3>
+            <h3 data-i18n="clip">Clip</h3>
           </div>
-          <p>Reemplaza tu cámara por un video con su audio, una imagen o solo un sonido. Mientras dura se silencia tu micrófono. Al terminar vuelven solos tu cámara y tu micrófono, y si lo tocás de nuevo lo cortás antes.</p>
+          <p data-i18n="clipText">Reemplaza tu cámara por un video con su audio, una imagen o solo un sonido. Mientras dura se silencia tu micrófono. Al terminar vuelven solos tu cámara y tu micrófono, y si lo tocás de nuevo lo cortás antes.</p>
           <dl class="spec">
             <div><dt>Video</dt><dd>MP4, WebM</dd></div>
             <div><dt>Audio</dt><dd>MP3, WAV, M4A</dd></div>
-            <div><dt>Imagen</dt><dd>JPG, PNG, WebP</dd></div>
-            <div><dt>Opciones</dt><dd>Volumen, repetir, encuadre</dd></div>
+            <div><dt data-i18n="image">Imagen</dt><dd>JPG, PNG, WebP</dd></div>
+            <div><dt data-i18n="options">Opciones</dt><dd data-i18n="optionsList">Volumen, repetir, encuadre</dd></div>
           </dl>
         </article>
 
         <article class="kind">
           <div class="kind-tile" style="--c:#0038a8">
             <span class="kind-glyph" aria-hidden="true">◐</span>
-            <h3>Fondo</h3>
+            <h3 data-i18n="background">Fondo</h3>
           </div>
-          <p>Pone una imagen o un video detrás tuyo y recorta tu silueta. Queda activo hasta que lo tocás de nuevo, así que podés tener varios y saltar de uno a otro en plena reunión.</p>
+          <p data-i18n="backgroundText">Pone una imagen o un video detrás tuyo y recorta tu silueta. Queda activo hasta que lo tocás de nuevo, así que podés tener varios y saltar de uno a otro en plena reunión.</p>
           <dl class="spec">
-            <div><dt>Imagen</dt><dd>JPG, PNG, WebP</dd></div>
+            <div><dt data-i18n="image">Imagen</dt><dd>JPG, PNG, WebP</dd></div>
             <div><dt>Video</dt><dd>MP4, WebM</dd></div>
           </dl>
         </article>
@@ -156,91 +170,91 @@
         <article class="kind">
           <div class="kind-tile kind-tile-blur">
             <span class="kind-glyph" aria-hidden="true">◐</span>
-            <h3>Desenfoque</h3>
+            <h3 data-i18n="blur">Desenfoque</h3>
           </div>
-          <p>Desenfoca lo que hay detrás tuyo. No necesita ningún archivo.</p>
+          <p data-i18n="blurText">Desenfoca lo que hay detrás tuyo. No necesita ningún archivo.</p>
           <dl class="spec">
-            <div><dt>Archivo</dt><dd>Ninguno</dd></div>
+            <div><dt data-i18n="file">Archivo</dt><dd data-i18n="none">Ninguno</dd></div>
           </dl>
         </article>
       </div>
     </section>
 
     <section class="section column" id="instalar" aria-labelledby="instalar-title">
-      <h2 id="instalar-title">Cómo se instala</h2>
-      <p class="lead">Todavía no está en la Chrome Web Store, así que se carga a mano. Son cuatro pasos y se hacen una sola vez.</p>
+      <h2 id="instalar-title" data-i18n="navInstall">Cómo se instala</h2>
+      <p class="lead" data-i18n="installLead">Todavía no está en la Chrome Web Store, así que se carga a mano. Son cuatro pasos y se hacen una sola vez.</p>
 
       <ol class="points">
         <li>
-          <h3>Descargá el ZIP y descomprimilo</h3>
-          <p>Te queda una carpeta <code>botonera-meet</code>. Dejala en un lugar fijo: Chrome la lee desde ahí cada vez que arranca, y si la movés o la borrás la extensión deja de andar.</p>
-          <p><a class="text-link" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">Descargar el ZIP</a></p>
+          <h3 data-i18n="step1Title">Descargá el ZIP y descomprimilo</h3>
+          <p data-i18n="step1Text">Te queda una carpeta <code>botonera-meet</code>. Dejala en un lugar fijo: Chrome la lee desde ahí cada vez que arranca, y si la movés o la borrás la extensión deja de andar.</p>
+          <p><a class="text-link" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip" data-i18n="downloadZip">Descargar el ZIP</a></p>
         </li>
         <li>
-          <h3>Abrí la página de extensiones</h3>
-          <p>Pegá esta dirección en la barra de Chrome y activá <strong>Modo de desarrollador</strong>, arriba a la derecha.</p>
+          <h3 data-i18n="step2Title">Abrí la página de extensiones</h3>
+          <p data-i18n="step2Text">Pegá esta dirección en la barra de Chrome y activá <strong>Modo de desarrollador</strong>, arriba a la derecha.</p>
           <p class="copy-row">
             <code id="ext-url">chrome://extensions</code>
-            <button class="copy" type="button" data-copy="chrome://extensions">Copiar</button>
+            <button class="copy" type="button" data-copy="chrome://extensions" data-i18n="copy">Copiar</button>
           </p>
         </li>
         <li>
-          <h3>Cargá la carpeta</h3>
-          <p>Tocá <strong>Cargar descomprimida</strong> y elegí la carpeta <code>botonera-meet</code>.</p>
+          <h3 data-i18n="step3Title">Cargá la carpeta</h3>
+          <p data-i18n="step3Text">Tocá <strong>Cargar descomprimida</strong> y elegí la carpeta <code>botonera-meet</code>.</p>
         </li>
         <li>
-          <h3>Armá tus botones y entrá a Meet</h3>
-          <p>Hacé click en el ícono de la extensión para cargar tus clips y fondos. Después entrá a la reunión. Si la pestaña de Meet ya estaba abierta, recargala.</p>
+          <h3 data-i18n="step4Title">Armá tus botones y entrá a Meet</h3>
+          <p data-i18n="step4Text">Hacé click en el ícono de la extensión para cargar tus clips y fondos. Después entrá a la reunión. Si la pestaña de Meet ya estaba abierta, recargala.</p>
         </li>
       </ol>
     </section>
 
     <section class="section column" id="atajos" aria-labelledby="atajos-title">
-      <h2 id="atajos-title">Atajos de teclado</h2>
+      <h2 id="atajos-title" data-i18n="shortcutsTitle">Atajos de teclado</h2>
       <div class="shortcuts">
         <div class="shortcut">
           <p class="keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>1</kbd></p>
-          <h3>Un atajo por botón</h3>
-          <p>Grabás la combinación que quieras en la configuración. Funciona con la pestaña de Meet en foco.</p>
+          <h3 data-i18n="shortcut1Title">Un atajo por botón</h3>
+          <p data-i18n="shortcut1Text">Grabás la combinación que quieras en la configuración. Funciona con la pestaña de Meet en foco.</p>
         </div>
         <div class="shortcut">
           <p class="keys" aria-hidden="true"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>8</kbd></p>
-          <h3>Atajos globales</h3>
-          <p>En <code>chrome://extensions/shortcuts</code> les asignás teclas a los primeros 8 botones y a “Detener todo”. Marcadas como <em>Global</em>, andan desde cualquier app.</p>
+          <h3 data-i18n="shortcut2Title">Atajos globales</h3>
+          <p data-i18n="shortcut2Text">En <code>chrome://extensions/shortcuts</code> les asignás teclas a los primeros 8 botones y a “Detener todo”. Marcadas como <em>Global</em>, andan desde cualquier app.</p>
         </div>
       </div>
     </section>
 
     <section class="section column" id="preguntas" aria-labelledby="preguntas-title">
-      <h2 id="preguntas-title">Preguntas frecuentes</h2>
+      <h2 id="preguntas-title" data-i18n="faqTitle">Preguntas frecuentes</h2>
       <div class="faq">
         <details class="faq-item">
-          <summary><span>¿Por qué el audio de un clip llega entrecortado?</span></summary>
-          <p>Por la cancelación de ruido de Meet: está pensada para voz y puede filtrar música y efectos. Apagala en Configuración → Audio.</p>
+          <summary><span data-i18n="q1">¿Por qué el audio de un clip llega entrecortado?</span></summary>
+          <p data-i18n="a1">Por la cancelación de ruido de Meet: está pensada para voz y puede filtrar música y efectos. Apagala en Configuración → Audio.</p>
         </details>
         <details class="faq-item">
-          <summary><span>¿Por qué veo el texto de mi clip al revés?</span></summary>
-          <p>Meet te muestra tu propia cámara espejada, así que el texto lo ves invertido. Los demás lo ven bien.</p>
+          <summary><span data-i18n="q2">¿Por qué veo el texto de mi clip al revés?</span></summary>
+          <p data-i18n="a2">Meet te muestra tu propia cámara espejada, así que el texto lo ves invertido. Los demás lo ven bien.</p>
         </details>
         <details class="faq-item">
-          <summary><span>¿Cuánto puede pesar cada archivo?</span></summary>
-          <p>Hasta 25 MB. Alcanza para clips cortos; si un video pesa más, recortalo o bajale la resolución.</p>
+          <summary><span data-i18n="q3">¿Cuánto puede pesar cada archivo?</span></summary>
+          <p data-i18n="a3">Hasta 25 MB. Alcanza para clips cortos; si un video pesa más, recortalo o bajale la resolución.</p>
         </details>
         <details class="faq-item">
-          <summary><span>¿Puedo usar los fondos de Meet al mismo tiempo?</span></summary>
-          <p>Mejor no. Si usás un fondo de la botonera, apagá los fondos propios de Meet para no recortar tu silueta dos veces.</p>
+          <summary><span data-i18n="q4">¿Puedo usar los fondos de Meet al mismo tiempo?</span></summary>
+          <p data-i18n="a4">Mejor no. Si usás un fondo de la botonera, apagá los fondos propios de Meet para no recortar tu silueta dos veces.</p>
         </details>
         <details class="faq-item">
-          <summary><span>¿En qué navegadores funciona?</span></summary>
-          <p>Está hecha para Chrome en computadora. En Brave, Edge y Arc se instala igual, pero ahí todavía no la probamos.</p>
+          <summary><span data-i18n="q5">¿En qué navegadores funciona?</span></summary>
+          <p data-i18n="a5">Está hecha para Chrome en computadora. En Brave, Edge y Arc se instala igual, pero ahí todavía no la probamos.</p>
         </details>
         <details class="faq-item">
-          <summary><span>¿Mis clips y fondos se suben a algún lado?</span></summary>
-          <p>No. Se guardan dentro de la extensión y no salen de tu máquina; el recorte de tu silueta también se calcula ahí. No hay cuentas, servidores ni analíticas, y la extensión solo actúa en meet.google.com.</p>
+          <summary><span data-i18n="q6">¿Mis clips y fondos se suben a algún lado?</span></summary>
+          <p data-i18n="a6">No. Se guardan dentro de la extensión y no salen de tu máquina; el recorte de tu silueta también se calcula ahí. No hay cuentas, servidores ni analíticas, y la extensión solo actúa en meet.google.com.</p>
         </details>
         <details class="faq-item">
-          <summary><span>¿Cómo la actualizo?</span></summary>
-          <p>No se actualiza sola. Descargá el ZIP de nuevo, reemplazá la carpeta <code>botonera-meet</code> y tocá el botón de recargar de la extensión en <code>chrome://extensions</code>. Si la carpeta queda en el mismo lugar, tus botones y archivos se mantienen.</p>
+          <summary><span data-i18n="q7">¿Cómo la actualizo?</span></summary>
+          <p data-i18n="a7">No se actualiza sola. Descargá el ZIP de nuevo, reemplazá la carpeta <code>botonera-meet</code> y tocá el botón de recargar de la extensión en <code>chrome://extensions</code>. Si la carpeta queda en el mismo lugar, tus botones y archivos se mantienen.</p>
         </details>
       </div>
     </section>
@@ -248,36 +262,34 @@
 
   <footer class="footer column">
     <p><a class="footer-mark" href="#"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a></p>
-    <p>Botonera para Meet · versión <span data-release="version">0.1.0</span> · <a href="https://github.com/paiput/botonera-meet">Código en GitHub</a></p>
-    <p>Vibecodeado con &lt;3 por <a href="https://lucaspiputto.com">paiput</a></p>
+    <p data-i18n="footerMeta">Botonera para Meet · versión <span data-release="version">0.1.0</span> · <a href="https://github.com/paiput/botonera-meet">Código en GitHub</a></p>
+    <p data-i18n="footerBy">Vibecodeado con &lt;3 por <a href="https://lucaspiputto.com">paiput</a></p>
     <details class="credits">
-      <summary>Créditos de los clips de la demo</summary>
+      <summary data-i18n="credits">Créditos de los fondos de la demo</summary>
       <ul>
-        <li>Aplausos: <a href="https://commons.wikimedia.org/wiki/File:Applaudissements_%C3%A0_la_Wikiconvention_Francophone_2022.webm">“Applaudissements à la Wikiconvention Francophone 2022”</a>, de Habib M’henni, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Reescalado y recomprimido.</li>
-        <li>Gato: <a href="https://commons.wikimedia.org/wiki/File:Cat_Jumpscare.webm">“Cat Jumpscare”</a>, de Panini!, CC0. Recortado.</li>
-        <li>Ya vuelvo: <a href="https://commons.wikimedia.org/wiki/File:Coffee_Cup_on_Modern_Table.jpg">“Coffee Cup on Modern Table”</a>, de Genaro35, CC0. Recortada.</li>
-        <li>Playa: <a href="https://commons.wikimedia.org/wiki/File:Beach_in_Carrascal.webm">“Beach in Carrascal”</a>, de Wazzup Carl, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Recortado y montado ida y vuelta.</li>
-        <li>Espacio: <a href="https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg">“Earthrise”</a>, de Bill Anders / NASA, dominio público. Recortada.</li>
+        <li data-i18n="creditBeach">Playa: <a href="https://commons.wikimedia.org/wiki/File:Beach_in_Carrascal.webm">“Beach in Carrascal”</a>, de Wazzup Carl, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Recortado y montado ida y vuelta.</li>
+        <li data-i18n="creditSpace">Espacio: <a href="https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg">“Earthrise”</a>, de Bill Anders / NASA, dominio público. Recortada.</li>
       </ul>
     </details>
   </footer>
 
-  <div class="panel" id="panel" role="region" aria-label="Botonera de la demo">
+  <div class="panel" id="panel" role="region" aria-label="Botonera de la demo" data-i18n-attr="aria-label:panelLabel">
     <div class="panel-head" id="panel-head">
       <span class="dot" aria-hidden="true"></span>
       <span class="panel-title"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></span>
-      <button class="icon-btn" type="button" id="panel-collapse" aria-label="Minimizar botonera" aria-expanded="true">
+      <button class="icon-btn" type="button" id="panel-collapse" aria-label="Minimizar botonera" data-i18n-attr="aria-label:collapse" aria-expanded="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-h" d="M6 12h12"/><path class="icon-v" d="M12 6v12"/></svg>
       </button>
     </div>
     <div class="pads" id="pads"></div>
   </div>
 
-  <div class="dock" role="complementary" aria-label="Descarga">
-    <span class="dock-meta">Versión <span data-release="version">0.1.0</span></span>
-    <a class="dock-btn" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">Descargar</a>
+  <div class="dock" role="complementary" aria-label="Descarga" data-i18n-attr="aria-label:dockLabel">
+    <span class="dock-meta" data-i18n="dockMeta">Versión <span data-release="version">0.1.0</span></span>
+    <a class="dock-btn" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip" data-i18n="dockDownload">Descargar</a>
   </div>
 
+  <script src="i18n.js" defer></script>
   <script src="main.js" defer></script>
 </body>
 </html>

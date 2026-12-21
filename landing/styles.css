@@ -97,19 +97,19 @@ code { padding: .1em .35em; border-radius: var(--radius); background: var(--tint
 .btn:active { transform: scale(.98); }
 @media (hover: hover) { .btn:hover { opacity: .8; } }
 
-/* Cabecera: marca a la izquierda, navegación centrada */
+/* Cabecera: la marca queda arriba de todo y se va con el scroll;
+   la navegación del centro queda fija y acompaña. */
 .top {
-  position: sticky; top: 0; z-index: 50;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  padding: 15px 27px;
+  position: relative; z-index: 50;
+  display: flex; align-items: center; height: 60px; padding: 0 27px;
 }
 .logo {
-  justify-self: start;
   font: 400 22px/1 var(--serif); letter-spacing: -.02em;
   transition: opacity var(--dur-hover) var(--ease-out-cubic);
 }
 @media (hover: hover) { .logo:hover { opacity: .6; } }
 .nav {
+  position: fixed; left: 50%; top: 15px; z-index: 50; translate: -50% 0;
   display: flex; gap: 20px; padding: 8px 14px; border-radius: 10px;
   background: color-mix(in srgb, var(--bg) 60%, transparent);
   -webkit-backdrop-filter: blur(8px) saturate(2.15); backdrop-filter: blur(8px) saturate(2.15);
@@ -137,8 +137,7 @@ code { padding: .1em .35em; border-radius: var(--radius); background: var(--tint
   font: 500 clamp(11px, 1vw, 14px)/1 var(--sans); letter-spacing: -.02em;
 }
 .intro-title { font-size: 16px; }
-.intro-text { font-size: 16px; font-weight: 400; line-height: 1.35; letter-spacing: -.01em; opacity: .55; text-wrap: pretty; }
-.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
 
 /* Tu cámara */
 .cam-wrap { display: grid; gap: 12px; min-width: 0; }
@@ -206,6 +205,13 @@ code { padding: .1em .35em; border-radius: var(--radius); background: var(--tint
   background: #000000b8; color: #fff; font-size: 13px; line-height: 1.2; text-align: center;
 }
 .cam-note[hidden] { display: none; }
+/* Clip de solo audio: la cámara sigue y un cartel avisa qué suena */
+.sound-tag {
+  position: absolute; left: 10px; top: 10px; z-index: 2;
+  padding: 5px 8px; border-radius: var(--radius); background: var(--c, #000); color: var(--on, #fff);
+  font-size: 12px; line-height: 1;
+}
+.sound-tag[hidden] { display: none; }
 .cam-caption { max-width: calc(100% - 300px); font-size: 13px; line-height: 1.25; opacity: .5; text-wrap: pretty; }
 
 /* La botonera flota sobre la página y se arrastra, como en Meet. Calca el panel de la extensión. */
@@ -326,7 +332,7 @@ kbd {
 .faq-item { border-bottom: 1px solid var(--line); }
 .faq-item summary {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  padding: 18px 0; cursor: pointer; list-style: none;
+  padding: 18px 0; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none;
   font-size: 16px; line-height: 1.2; transition: opacity var(--dur-ui) var(--ease-out-cubic);
 }
 .faq-item summary::-webkit-details-marker { display: none; }
@@ -350,7 +356,7 @@ kbd {
 .footer a:not(.footer-mark) { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 1px; }
 .footer-mark { font: 400 40px/1 var(--serif); letter-spacing: -.03em; }
 .credits { margin-top: 16px; max-width: 46em; }
-.credits summary { cursor: pointer; opacity: .5; list-style: none; transition: opacity var(--dur-ui) var(--ease-out-cubic); }
+.credits summary { cursor: pointer; opacity: .5; list-style: none; -webkit-user-select: none; user-select: none; transition: opacity var(--dur-ui) var(--ease-out-cubic); }
 .credits summary::-webkit-details-marker { display: none; }
 .credits summary::after { content: " +"; }
 .credits[open] summary::after { content: " −"; }
@@ -384,7 +390,8 @@ kbd {
 
 @media (max-width: 760px) {
   :root { --gutter: 16px; --radius: 8px; }
-  .top { grid-template-columns: 1fr; justify-items: center; padding: 12px var(--gutter); }
+  .top { height: 54px; padding: 0 var(--gutter); }
+  .nav { top: 12px; }
   .logo { display: none; }
   .nav { gap: 16px; }
   .nav a[href="#atajos"] { display: none; }

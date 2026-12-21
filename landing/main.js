@@ -18,18 +18,23 @@
   const camOff = $('cam-off');
   const camPrompt = $('cam-prompt');
   const camNote = $('cam-note');
+  const soundTag = $('sound-tag');
   const ctx = camera.getContext('2d');
+
+  // Idioma: lo decide el script del <head> (español o inglés).
+  const EN = document.documentElement.lang.startsWith('en');
+  const tr = (es, en) => (EN ? en : es);
 
   // ---------- Botones ----------
 
   const MEDIA = 'assets/media/';
   const PADS = [
-    { id: 'aplausos', kind: 'clip', label: 'Aplausos', color: '#e31b23', type: 'video', src: MEDIA + 'aplausos.mp4' },
-    { id: 'gato', kind: 'clip', label: 'Gato', color: '#ff5f00', type: 'video', src: MEDIA + 'gato.mp4' },
-    { id: 'vuelvo', kind: 'clip', label: 'Ya vuelvo', color: '#0038a8', type: 'image', src: MEDIA + 'ya-vuelvo.jpg' },
-    { id: 'playa', kind: 'background', label: 'Playa', color: '#18e07a', type: 'video', src: MEDIA + 'playa.mp4' },
-    { id: 'espacio', kind: 'background', label: 'Espacio', color: '#7b0fd6', type: 'image', src: MEDIA + 'espacio.jpg' },
-    { id: 'blur', kind: 'blur', label: 'Desenfoque', color: '#8b8d98' },
+    { id: 'basta', kind: 'clip', label: 'Basta chicos', color: '#e31b23', type: 'video', src: MEDIA + 'basta-chicos.mp4' },
+    { id: 'tooodo', kind: 'clip', label: 'Tooodo tooodo', color: '#ff5f00', type: 'video', src: MEDIA + 'tooodo-tooodo.mp4' },
+    { id: 'politzia', kind: 'clip', label: 'La politzia', color: '#0038a8', type: 'audio', src: MEDIA + 'la-politzia.mp3' },
+    { id: 'playa', kind: 'background', label: tr('Playa', 'Beach'), color: '#18e07a', type: 'video', src: MEDIA + 'playa.mp4' },
+    { id: 'espacio', kind: 'background', label: tr('Espacio', 'Space'), color: '#7b0fd6', type: 'image', src: MEDIA + 'espacio.jpg' },
+    { id: 'blur', kind: 'blur', label: tr('Desenfoque', 'Blur'), color: '#8b8d98' },
   ];
 
   // Texto negro o blanco según el contraste con el color del botón (igual que la extensión).
@@ -48,11 +53,14 @@
     return el;
   }
 
+  const playable = (pad) => pad.type === 'video' || pad.type === 'audio';
+  const GLYPH = { video: '▶', image: '▶', audio: '♪' };
+
   function mediaFor(pad) {
-    const el = document.createElement(pad.type === 'video' ? 'video' : 'img');
+    const el = document.createElement(pad.type === 'image' ? 'img' : pad.type);
     el.className = pad.kind === 'clip' ? 'clip-media' : 'bg-media';
     el.setAttribute('aria-hidden', 'true');
-    if (pad.type === 'video') {
+    if (playable(pad)) {
       el.preload = 'auto';
       el.playsInline = true;
       if (pad.kind === 'background') {
@@ -75,7 +83,7 @@
     button.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-keyshortcuts', String(index + 1));
     const foot = node('span', 'pad-foot');
-    foot.append(node('span', '', pad.kind === 'clip' ? '▶' : '◐'), node('span', 'pad-key', String(index + 1)));
+    foot.append(node('span', '', pad.kind === 'clip' ? GLYPH[pad.type] : '◐'), node('span', 'pad-key', String(index + 1)));
     foot.setAttribute('aria-hidden', 'true');
     pad.bar = node('span', 'pad-bar');
     button.append(node('span', 'pad-name', pad.label), foot, pad.bar);
@@ -86,7 +94,9 @@
     if (pad.src) {
       pad.media = mediaFor(pad);
       // Los fondos van debajo de la ilustración; los clips, arriba de todo.
-      if (pad.kind === 'clip') self.insertBefore(pad.media, self.querySelector('.nametag'));
+      // Un clip de solo audio no se ve: la cámara sigue y suena el clip.
+      if (pad.type === 'audio') document.body.append(pad.media);
+      else if (pad.kind === 'clip') self.insertBefore(pad.media, self.querySelector('.nametag'));
       else self.prepend(pad.media);
     }
   });
@@ -105,10 +115,10 @@
   }
 
   function idleText() {
-    if (!background) return 'En vivo: tu cámara y tu micrófono.';
+    if (!background) return tr('En vivo: tu cámara y tu micrófono.', 'Live: your camera and mic.');
     return background.kind === 'blur'
-      ? 'En vivo, con el fondo desenfocado. Tocá “Desenfoque” de nuevo para sacarlo.'
-      : `En vivo, con el fondo “${background.label}”. Tocalo de nuevo para sacarlo.`;
+      ? tr('En vivo, con el fondo desenfocado. Tocá “Desenfoque” de nuevo para sacarlo.', 'Live, with your background blurred. Press “Blur” again to turn it off.')
+      : tr(`En vivo, con el fondo “${background.label}”. Tocalo de nuevo para sacarlo.`, `Live, with the “${background.label}” background. Press it again to turn it off.`);
   }
 
   function setOn(pad, on) {
@@ -130,18 +140,26 @@
   function startTakeover(pad) {
     if (takeover) stopTakeover(false);
     takeover = pad;
-    self.classList.add('playing');
-    pad.media.classList.add('shown');
     setMuted(true);
     setOn(pad, true);
-    if (pad.type === 'video') {
+    if (pad.type === 'audio') {
+      soundTag.textContent = `♪ ${pad.label}`;
+      soundTag.style.setProperty('--c', pad.color);
+      soundTag.style.setProperty('--on', inkFor(pad.color));
+      soundTag.hidden = false;
+      say(tr(`Suena “${pad.label}” con tu cámara. Tu micrófono está silenciado.`, `“${pad.label}” is playing over your camera. Your mic is muted.`));
+    } else {
+      self.classList.add('playing');
+      pad.media.classList.add('shown');
+    }
+    if (playable(pad)) {
       pad.media.currentTime = 0;
       pad.media.muted = false;
       pad.media.onended = () => stopTakeover(true);
       pad.media.play().catch(() => {});
-      say(`Sale “${pad.label}” en lugar de tu cámara. Tu micrófono está silenciado.`);
+      if (pad.type === 'video') say(tr(`Sale “${pad.label}” en lugar de tu cámara. Tu micrófono está silenciado.`, `“${pad.label}” is playing instead of your camera. Your mic is muted.`));
     } else {
-      say(`Sale “${pad.label}” en lugar de tu cámara, con el micrófono silenciado. Queda hasta que lo toques de nuevo.`);
+      say(tr(`Sale “${pad.label}” en lugar de tu cámara, con el micrófono silenciado. Queda hasta que lo toques de nuevo.`, `“${pad.label}” is showing instead of your camera, with your mic muted. It stays until you press it again.`));
     }
     schedule();
   }
@@ -150,16 +168,19 @@
     const pad = takeover;
     if (!pad) return;
     takeover = null;
-    if (pad.type === 'video') {
+    if (playable(pad)) {
       pad.media.onended = null;
       pad.media.pause();
     }
     pad.media.classList.remove('shown');
+    soundTag.hidden = true;
     pad.bar.style.transform = 'scaleX(0)';
     self.classList.remove('playing');
     setMuted(false);
     setOn(pad, false);
-    say(finished ? 'Terminó el clip. Volvieron solos tu cámara y tu micrófono.' : 'Clip cortado. Volvieron tu cámara y tu micrófono.', 2600);
+    say(finished
+      ? tr('Terminó el clip. Volvieron solos tu cámara y tu micrófono.', 'The clip ended. Your camera and mic came back on their own.')
+      : tr('Clip cortado. Volvieron tu cámara y tu micrófono.', 'Clip stopped. Your camera and mic are back.'), 2600);
   }
 
   // ---------- Fondos ----------
@@ -185,7 +206,7 @@
     } else {
       delete self.dataset.bg;
     }
-    if (!takeover) say(background ? idleText() : 'Fondo sacado. Volvió tu cámara tal cual.', background ? 0 : 2600);
+    if (!takeover) say(background ? idleText() : tr('Fondo sacado. Volvió tu cámara tal cual.', 'Background off. Your camera is back as it was.'), background ? 0 : 2600);
     schedule();
   }
 
@@ -207,7 +228,7 @@
 
   async function startCamera() {
     if (!navigator.mediaDevices?.getUserMedia) {
-      note('Este navegador no deja usar la cámara desde la página.');
+      note(tr('Este navegador no deja usar la cámara desde la página.', 'This browser doesn’t let the page use your camera.'));
       return;
     }
     camOn.disabled = true;
@@ -219,8 +240,8 @@
     } catch (error) {
       camOn.disabled = false;
       note(error && error.name === 'NotAllowedError'
-        ? 'No diste permiso para la cámara. La demo sigue con la ilustración.'
-        : 'No se pudo abrir la cámara. La demo sigue con la ilustración.');
+        ? tr('No diste permiso para la cámara. La demo sigue con la ilustración.', 'Camera permission wasn’t granted. The demo keeps the illustration.')
+        : tr('No se pudo abrir la cámara. La demo sigue con la ilustración.', 'Couldn’t open the camera. The demo keeps the illustration.'));
       return;
     }
     cameraVideo.srcObject = stream;
@@ -231,7 +252,7 @@
     note('');
     self.classList.add('live');
     if (background && background.kind !== 'clip') loadSegmenter();
-    say('En vivo: tu cámara de verdad. Probá un fondo o un clip.');
+    say(tr('En vivo: tu cámara de verdad. Probá un fondo o un clip.', 'Live: your real camera. Try a background or a clip.'));
     schedule();
   }
 
@@ -243,7 +264,7 @@
     camPrompt.hidden = false;
     camOff.hidden = true;
     note('');
-    say('Cámara apagada. La demo sigue con la ilustración.', 2600);
+    say(tr('Cámara apagada. La demo sigue con la ilustración.', 'Camera off. The demo goes back to the illustration.'), 2600);
   }
 
   camOn.addEventListener('click', startCamera);
@@ -265,7 +286,7 @@
   function loadSegmenter() {
     if (seg.state !== 'idle') return;
     seg.state = 'loading';
-    note('Cargando el recorte de fondo…');
+    note(tr('Cargando el recorte de fondo…', 'Loading the background cutout…'));
     (async () => {
       const vision = await import(`${MP}/vision_bundle.mjs`);
       const fileset = await vision.FilesetResolver.forVisionTasks(`${MP}/wasm`);
@@ -281,7 +302,7 @@
       schedule();
     })().catch(() => {
       seg.state = 'error';
-      note('No se pudo cargar el recorte de fondo.');
+      note(tr('No se pudo cargar el recorte de fondo.', 'Couldn’t load the background cutout.'));
     });
   }
 
@@ -379,12 +400,14 @@
 
   function tick() {
     frame = 0;
-    if (takeover && takeover.type === 'video') {
+    const clipPlaying = takeover && playable(takeover);
+    if (clipPlaying) {
       const { currentTime, duration } = takeover.media;
       takeover.bar.style.transform = `scaleX(${duration ? Math.min(1, currentTime / duration) : 0})`;
     }
-    if (stream && !takeover) drawCamera();
-    if (stream || (takeover && takeover.type === 'video')) schedule();
+    // Con un clip de audio la cámara sigue en pantalla.
+    if (stream && (!takeover || takeover.type === 'audio')) drawCamera();
+    if (stream || clipPlaying) schedule();
   }
 
   function schedule() {
@@ -462,7 +485,7 @@
     panel.classList.toggle('collapsed', collapsed);
     position.y = bottom - panel.getBoundingClientRect().height;
     collapse.setAttribute('aria-expanded', String(!collapsed));
-    collapse.setAttribute('aria-label', collapsed ? 'Expandir botonera' : 'Minimizar botonera');
+    collapse.setAttribute('aria-label', collapsed ? tr('Expandir botonera', 'Expand soundboard') : tr('Minimizar botonera', 'Minimize soundboard'));
     place();
   }
 
@@ -508,14 +531,14 @@
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copy);
-        button.textContent = 'Copiado';
+        button.textContent = tr('Copiado', 'Copied');
       } catch {
         const range = document.createRange();
         range.selectNodeContents(document.getElementById('ext-url'));
         const selection = getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        button.textContent = 'Seleccionado';
+        button.textContent = tr('Seleccionado', 'Selected');
       }
       setTimeout(() => { button.textContent = original; }, 1600);
     });
