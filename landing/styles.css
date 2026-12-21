@@ -19,7 +19,7 @@
   --step-0: 1.0625rem;
   --step-1: 1.3125rem;
   --step-2: clamp(1.9rem, 1.3rem + 2.4vw, 3rem);
-  --step-3: clamp(2.5rem, 1.1rem + 4.3vw, 4.25rem);
+  --step-3: clamp(2.25rem, 1.2rem + 3.1vw, 3.75rem);
 
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   color-scheme: light;
