@@ -4,7 +4,9 @@
   'use strict';
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const DISPLAY_FONT = '"Archivo", "Arial Black", sans-serif';
+  // Exposure es la serif de paisanos.io (ver styles.css); Söhne, la sans.
+  const DISPLAY_FONT = 'exposure, Georgia, serif';
+  const TEXT_FONT = 'sohne, "Helvetica Neue", Helvetica, Arial, sans-serif';
 
   const self = document.getElementById('self');
   const canvas = document.getElementById('clip');
@@ -134,7 +136,7 @@
   // ---------- Clips dibujados ----------
 
   const BLASTS = [[0, 0.16], [0.26, 0.16], [0.52, 1.25]];
-  const CONFETTI_COLORS = ['#fff', '#ffc53d', '#3e63dd', '#46a758', '#15140f'];
+  const CONFETTI_COLORS = ['#fff', '#ffe600', '#0038a8', '#18e07a', '#000'];
   const confetti = Array.from({ length: 64 }, (_, i) => ({
     x: (i * 0.6180339887) % 1,
     y: (i * 0.3819660113) % 1,
@@ -144,9 +146,9 @@
     color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
   }));
 
-  function displayFont(px, stretch = 'expanded') {
-    if ('fontStretch' in ctx) ctx.fontStretch = stretch;
-    ctx.font = `900 ${Math.round(px)}px ${DISPLAY_FONT}`;
+  function displayFont(px, family = DISPLAY_FONT, weight = 400) {
+    ctx.font = `${weight} ${Math.round(px)}px ${family}`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${(-0.03 * px).toFixed(1)}px`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
   }
@@ -159,7 +161,7 @@
 
   const DRAW = {
     aplausos(t, w, h, still) {
-      ctx.fillStyle = '#e5484d';
+      ctx.fillStyle = '#e31b23';
       ctx.fillRect(0, 0, w, h);
       for (const p of confetti) {
         const y = ((p.y + (still ? 0 : t * p.speed)) % 1.1) * h - h * 0.05;
@@ -182,7 +184,7 @@
     },
 
     badum(t, w, h, still) {
-      ctx.fillStyle = '#f76b15';
+      ctx.fillStyle = '#ff5f00';
       ctx.fillRect(0, 0, w, h);
       const words = [['BA', 0, 0.2], ['DUM', 0.28, 0.5], ['TSS', 0.75, 0.82]];
       if (still || t >= 0.75) {
@@ -210,17 +212,17 @@
         ctx.translate(w * x, h / 2);
         ctx.scale(scale, scale);
         displayFont(w * 0.1);
-        ctx.fillStyle = '#15140f';
+        ctx.fillStyle = '#000';
         ctx.fillText(word, 0, 0);
         ctx.restore();
       }
     },
 
     bocina(t, w, h, still) {
-      ctx.fillStyle = '#ffc53d';
+      ctx.fillStyle = '#ffe600';
       ctx.fillRect(0, 0, w, h);
       ctx.lineWidth = w * 0.012;
-      ctx.strokeStyle = '#15140f';
+      ctx.strokeStyle = '#000';
       let blowing = still;
       for (const [at, length] of BLASTS) {
         if (t >= at && t < at + length) blowing = true;
@@ -237,12 +239,12 @@
       ctx.globalAlpha = 1;
       const shake = blowing && !still ? Math.sin(t * 90) * w * 0.006 : 0;
       displayFont(w * 0.14);
-      ctx.fillStyle = '#15140f';
+      ctx.fillStyle = '#000';
       ctx.fillText('¡EPAAA!', w / 2 + shake, h / 2);
     },
 
     vuelvo(t, w, h, still) {
-      ctx.fillStyle = '#3e63dd';
+      ctx.fillStyle = '#0038a8';
       ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = 'rgba(255, 255, 255, .1)';
       const offset = still ? 0 : (t * w * 0.04) % (w * 0.16);
@@ -258,8 +260,8 @@
       ctx.fillStyle = '#fff';
       ctx.fillText('YA VUELVO', w / 2, h * 0.46);
       const dots = still ? 3 : 1 + (Math.floor(t * 1.6) % 3);
-      displayFont(w * 0.045, 'normal');
-      ctx.fillStyle = '#ffc53d';
+      displayFont(w * 0.042, TEXT_FONT, 500);
+      ctx.fillStyle = '#ffe600';
       ctx.fillText('Fui a buscar un café' + '.'.repeat(dots), w / 2, h * 0.68);
     },
   };
@@ -267,12 +269,12 @@
   // ---------- Botones ----------
 
   const PADS = [
-    { id: 'aplausos', kind: 'clip', label: 'Aplausos', color: '#e5484d', duration: 3.1 },
-    { id: 'badum', kind: 'clip', label: 'Ba dum tss', color: '#f76b15', duration: 2 },
-    { id: 'bocina', kind: 'clip', label: 'Bocina', color: '#ffc53d', ink: '#15140f', duration: 2 },
-    { id: 'vuelvo', kind: 'clip', label: 'Ya vuelvo', color: '#3e63dd', loop: true },
-    { id: 'playa', kind: 'background', label: 'Playa', color: '#12a594' },
-    { id: 'blur', kind: 'background', label: 'Desenfoque', color: '#8b8d98' },
+    { id: 'aplausos', kind: 'clip', label: 'Aplausos', color: '#e31b23', duration: 3.1 },
+    { id: 'badum', kind: 'clip', label: 'Ba dum tss', color: '#ff5f00', ink: '#000', duration: 2 },
+    { id: 'bocina', kind: 'clip', label: 'Bocina', color: '#ffe600', ink: '#000', duration: 2 },
+    { id: 'vuelvo', kind: 'clip', label: 'Ya vuelvo', color: '#0038a8', loop: true },
+    { id: 'playa', kind: 'background', label: 'Playa', color: '#18e07a', ink: '#000' },
+    { id: 'blur', kind: 'background', label: 'Desenfoque', color: '#8b8d98', ink: '#000' },
   ];
 
   let takeover = null; // { pad, startedAt, voice }

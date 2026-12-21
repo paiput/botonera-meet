@@ -15,7 +15,21 @@
 
   const DEFAULTS = { enabled: true, monitor: true, buttons: [], panel: null };
 
-  const COLORS = ['#e5484d', '#f76b15', '#ffc53d', '#46a758', '#12a594', '#3e63dd', '#8e4ec6', '#d6409f', '#8b8d98'];
+  // Plain, saturated tile colors, in the spirit of paisanos.io's case grid.
+  const COLORS = ['#e31b23', '#ff5f00', '#ffe600', '#18e07a', '#00a3a3', '#0038a8', '#7b0fd6', '#e0004d', '#8b8d98'];
+
+  // Text color for a button painted in `color`: whichever of black or white
+  // contrasts more (WCAG relative luminance).
+  function inkFor(color) {
+    const hex = /^#?([0-9a-f]{6})$/i.exec(color || '');
+    if (!hex) return '#fff';
+    const [r, g, b] = [0, 2, 4].map((i) => {
+      const c = parseInt(hex[1].slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luminance > 0.179 ? '#000' : '#fff';
+  }
 
   function uid() {
     return crypto.randomUUID().replace(/-/g, '').slice(0, 12);
@@ -100,7 +114,7 @@
   }
 
   globalThis.BotoneraStore = {
-    CONFIG_KEY, MEDIA_PREFIX, MAX_MEDIA_BYTES, COLORS,
+    CONFIG_KEY, MEDIA_PREFIX, MAX_MEDIA_BYTES, COLORS, inkFor,
     uid, getConfig, setConfig, putMedia, getMediaBlob, removeMedia, mediaType,
     formatHotkey, hotkeyFromEvent, hotkeyMatches,
   };

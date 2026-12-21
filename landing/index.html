@@ -5,244 +5,240 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Botonera para Meet</title>
   <meta name="description" content="Extensión de Chrome que le suma una botonera a Google Meet: tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
-  <meta name="theme-color" content="#ffcd1f">
+  <meta name="theme-color" content="#fafafa">
   <meta property="og:title" content="Botonera para Meet">
   <meta property="og:description" content="Tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botonera.lucaspiputto.com/">
   <link rel="icon" type="image/png" href="assets/icon-48.png">
   <link rel="apple-touch-icon" href="assets/icon-128.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Chivo+Mono:wght@400;500&display=swap">
+  <link rel="preconnect" href="https://www.paisanos.io" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="https://www.paisanos.io/_next/static/immutable/media/Soehne_Kraftig.p.2q8j3n_aw5lp8.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="https://www.paisanos.io/_next/static/immutable/media/Exposure_Neg30.23r_ekm-bpy3m.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <header class="hero">
-    <nav class="nav wrap" aria-label="Principal">
-      <a class="brand" href="#" aria-label="Botonera para Meet, inicio">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="brand-name">Botonera</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="#botones">Qué hace</a></li>
-        <li><a href="#instalar">Cómo se instala</a></li>
-        <li><a href="#preguntas">Preguntas</a></li>
-      </ul>
-      <a class="btn btn-ink btn-small" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">Descargar</a>
+  <header class="top">
+    <a class="logo" href="#" aria-label="Botonera para Meet, inicio"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#botones">Qué hace</a>
+      <a href="#instalar">Cómo se instala</a>
+      <a href="#atajos">Atajos</a>
+      <a href="#preguntas">Preguntas</a>
     </nav>
+  </header>
 
-    <div class="hero-grid wrap">
-      <div class="hero-copy">
-        <h1>Una botonera para hacer más divertidas tus meets</h1>
+  <main id="contenido">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 class="wordmark" id="hero-title"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span><sup>Meet</sup></h1>
+      <div class="intro">
+        <p class="intro-title">Una botonera para hacer más divertidas tus meets</p>
+        <p class="intro-text">Extensión de Chrome para Google Meet. Tocás un botón y tu cámara pasa a ser un clip con su audio, o un fondo nuevo detrás tuyo. Al terminar vuelven solos tu cámara y tu micrófono.</p>
         <div class="cta">
-          <a class="btn btn-ink" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <a class="btn" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Descargar la extensión
           </a>
           <a class="text-link" href="#instalar">Cómo se instala</a>
         </div>
-        <p class="meta">Versión <span data-release="version">0.1.0</span></p>
+      </div>
+    </section>
+
+    <section class="demo" aria-label="Demostración interactiva de la botonera">
+      <div class="demo-call">
+      <div class="call">
+        <div class="call-grid">
+          <div class="tile self" id="self">
+            <svg class="scene" id="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <g class="scene-room">
+                <rect width="320" height="180" fill="#cfd6da"/>
+                <rect x="0" y="150" width="320" height="30" fill="#bcc5ca"/>
+                <!-- ventana -->
+                <rect x="18" y="20" width="74" height="96" rx="3" fill="#f3f8fa"/>
+                <rect x="18" y="20" width="74" height="96" rx="3" fill="none" stroke="#9aa6ad" stroke-width="4"/>
+                <path d="M55 20v96M18 68h74" stroke="#9aa6ad" stroke-width="3"/>
+                <path d="M24 34h25M24 44h25M61 34h25M61 44h25" stroke="#dfe8ec" stroke-width="5" stroke-linecap="round"/>
+                <!-- cuadro -->
+                <rect x="118" y="22" width="40" height="30" fill="#f6f1e4" stroke="#2f3338" stroke-width="3"/>
+                <circle cx="131" cy="35" r="6" fill="#e5484d"/>
+                <path d="M136 46l9-12 9 12z" fill="#3e63dd"/>
+                <!-- estante -->
+                <rect x="214" y="66" width="96" height="6" rx="2" fill="#8a6a4d"/>
+                <rect x="222" y="34" width="9" height="32" fill="#3e63dd"/>
+                <rect x="232" y="40" width="7" height="26" fill="#f76b15"/>
+                <rect x="240" y="30" width="10" height="36" fill="#f3f0e6"/>
+                <rect x="251" y="38" width="8" height="28" fill="#46a758"/>
+                <path d="M262 66l7-30 8 2-6 28z" fill="#8e4ec6"/>
+                <!-- planta -->
+                <path d="M286 66h20l-3-16h-14z" fill="#c8553d"/>
+                <path d="M296 50c-2-14-12-18-16-18 2 8 6 16 16 18zM296 50c0-16 8-24 14-26 0 10-4 20-14 26zM296 50c-6-10-4-22 0-28 4 8 4 20 0 28z" fill="#2f8f57"/>
+                <rect x="214" y="118" width="96" height="6" rx="2" fill="#8a6a4d"/>
+                <rect x="224" y="94" width="34" height="24" rx="2" fill="#2f3338"/>
+                <circle cx="241" cy="106" r="7" fill="#565c63"/>
+                <rect x="266" y="100" width="36" height="18" rx="2" fill="#e9c46a"/>
+              </g>
+              <g class="scene-beach">
+                <rect width="320" height="180" fill="#8fd6f2"/>
+                <rect y="60" width="320" height="50" fill="#c9ecf6"/>
+                <circle cx="246" cy="52" r="26" fill="#fff0a8"/>
+                <circle cx="246" cy="52" r="18" fill="#ffd84a"/>
+                <rect y="98" width="320" height="46" fill="#17a2b8"/>
+                <path d="M0 108h60M90 104h70M200 110h80M30 122h80M150 126h90M260 122h60" stroke="#6fd0dc" stroke-width="3" stroke-linecap="round"/>
+                <path d="M0 140c60-12 110 4 170-4s100-10 150-2v46H0z" fill="#f1dba2"/>
+                <path d="M0 160c70-8 120 6 190 0s90-6 130-2v22H0z" fill="#e7cd8c"/>
+                <!-- palmera -->
+                <path d="M46 180c2-44 6-80 16-112l8 2c-8 34-10 68-10 110z" fill="#7a5638"/>
+                <path d="M66 68c-20-16-42-12-54 0 18-4 36-2 54 0zM66 68c-10-22-30-30-46-26 16 6 32 14 46 26zM66 68c4-24 22-34 40-32-16 8-30 18-40 32zM66 68c18-14 40-12 52 2-18-4-34-4-52-2zM66 68c14-4 34 4 40 20-12-10-26-16-40-20z" fill="#2f8f57"/>
+              </g>
+            </svg>
+
+            <svg class="person" viewBox="0 0 320 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <g class="person-body">
+                <path d="M62 180c0-36 26-52 66-58h64c40 6 66 22 66 58z" fill="#e2a100"/>
+                <path d="M142 122q18 16 36 0" fill="none" stroke="#b98300" stroke-width="5" stroke-linecap="round"/>
+                <path d="M146 98h28v24c0 10-28 10-28 0z" fill="#d49a76"/>
+                <ellipse cx="160" cy="78" rx="30" ry="34" fill="#edb891"/>
+                <path d="M129 80c-5-32 12-45 32-45 22 0 36 14 30 46-3-16-10-24-24-25-16-1-31 6-38 24z" fill="#2a1b14"/>
+                <path d="M128 82c-3-50 67-50 64 0" fill="none" stroke="#17181b" stroke-width="5" stroke-linecap="round"/>
+                <rect x="121" y="72" width="11" height="24" rx="5" fill="#17181b"/>
+                <rect x="188" y="72" width="11" height="24" rx="5" fill="#17181b"/>
+                <path d="M127 95c1 14 12 17 21 14" fill="none" stroke="#17181b" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="149" cy="108.5" r="3" fill="#17181b"/>
+                <g class="eyes" fill="#1b1512">
+                  <ellipse cx="150" cy="80" rx="2.7" ry="3.3"/>
+                  <ellipse cx="171" cy="80" rx="2.7" ry="3.3"/>
+                </g>
+                <path d="M144 72.5q6-3 11 0M166 72.5q5-3 11 0" fill="none" stroke="#2a1b14" stroke-width="2" stroke-linecap="round"/>
+                <path d="M153 94q8 7 16 0" fill="none" stroke="#8a3f2c" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+            </svg>
+
+            <canvas class="clip" id="clip" aria-hidden="true"></canvas>
+
+            <span class="nametag">
+              <span class="mic-badge" id="mic-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11.5a6 6 0 0012 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mic-slash" d="M5 4l14 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </span>
+              Vos
+            </span>
+          </div>
+
+          <div class="strip" aria-hidden="true">
+            <div class="tile mini"><span class="avatar" style="--a:#8e4ec6">C</span><span class="nametag">Caro</span></div>
+            <div class="tile mini"><span class="avatar" style="--a:#12a594">N</span><span class="nametag">Nico</span></div>
+            <div class="tile mini"><span class="avatar" style="--a:#d6409f">J</span><span class="nametag">Juli</span></div>
+          </div>
+        </div>
+
+        <div class="callbar" aria-hidden="true">
+          <span class="call-btn" id="call-mic">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11.5a6 6 0 0012 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mic-slash" d="M5 4l14 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </span>
+          <span class="call-btn">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="12" height="10" rx="2.5" fill="currentColor"/><path d="M15.5 11l5-3v8l-5-3z" fill="currentColor"/></svg>
+          </span>
+          <span class="call-btn call-end">
+            <svg viewBox="0 0 24 24"><path d="M3.5 14.5c5-5 12-5 17 0l-2 2.5-3.5-1.5v-2.5c-2-.7-4-.7-6 0v2.5L5.5 17z" fill="currentColor"/></svg>
+          </span>
+        </div>
+      </div>
       </div>
 
-      <section class="demo" aria-label="Demostración interactiva de la botonera">
-        <div class="call">
-          <div class="call-grid">
-            <div class="tile self" id="self">
-              <svg class="scene" id="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <g class="scene-room">
-                  <rect width="320" height="180" fill="#cfd6da"/>
-                  <rect x="0" y="150" width="320" height="30" fill="#bcc5ca"/>
-                  <!-- ventana -->
-                  <rect x="18" y="20" width="74" height="96" rx="3" fill="#f3f8fa"/>
-                  <rect x="18" y="20" width="74" height="96" rx="3" fill="none" stroke="#9aa6ad" stroke-width="4"/>
-                  <path d="M55 20v96M18 68h74" stroke="#9aa6ad" stroke-width="3"/>
-                  <path d="M24 34h25M24 44h25M61 34h25M61 44h25" stroke="#dfe8ec" stroke-width="5" stroke-linecap="round"/>
-                  <!-- cuadro -->
-                  <rect x="118" y="22" width="40" height="30" fill="#f6f1e4" stroke="#2f3338" stroke-width="3"/>
-                  <circle cx="131" cy="35" r="6" fill="#e5484d"/>
-                  <path d="M136 46l9-12 9 12z" fill="#3e63dd"/>
-                  <!-- estante -->
-                  <rect x="214" y="66" width="96" height="6" rx="2" fill="#8a6a4d"/>
-                  <rect x="222" y="34" width="9" height="32" fill="#3e63dd"/>
-                  <rect x="232" y="40" width="7" height="26" fill="#f76b15"/>
-                  <rect x="240" y="30" width="10" height="36" fill="#f3f0e6"/>
-                  <rect x="251" y="38" width="8" height="28" fill="#46a758"/>
-                  <path d="M262 66l7-30 8 2-6 28z" fill="#8e4ec6"/>
-                  <!-- planta -->
-                  <path d="M286 66h20l-3-16h-14z" fill="#c8553d"/>
-                  <path d="M296 50c-2-14-12-18-16-18 2 8 6 16 16 18zM296 50c0-16 8-24 14-26 0 10-4 20-14 26zM296 50c-6-10-4-22 0-28 4 8 4 20 0 28z" fill="#2f8f57"/>
-                  <rect x="214" y="118" width="96" height="6" rx="2" fill="#8a6a4d"/>
-                  <rect x="224" y="94" width="34" height="24" rx="2" fill="#2f3338"/>
-                  <circle cx="241" cy="106" r="7" fill="#565c63"/>
-                  <rect x="266" y="100" width="36" height="18" rx="2" fill="#e9c46a"/>
-                </g>
-                <g class="scene-beach">
-                  <rect width="320" height="180" fill="#8fd6f2"/>
-                  <rect y="60" width="320" height="50" fill="#c9ecf6"/>
-                  <circle cx="246" cy="52" r="26" fill="#fff0a8"/>
-                  <circle cx="246" cy="52" r="18" fill="#ffd84a"/>
-                  <rect y="98" width="320" height="46" fill="#17a2b8"/>
-                  <path d="M0 108h60M90 104h70M200 110h80M30 122h80M150 126h90M260 122h60" stroke="#6fd0dc" stroke-width="3" stroke-linecap="round"/>
-                  <path d="M0 140c60-12 110 4 170-4s100-10 150-2v46H0z" fill="#f1dba2"/>
-                  <path d="M0 160c70-8 120 6 190 0s90-6 130-2v22H0z" fill="#e7cd8c"/>
-                  <!-- palmera -->
-                  <path d="M46 180c2-44 6-80 16-112l8 2c-8 34-10 68-10 110z" fill="#7a5638"/>
-                  <path d="M66 68c-20-16-42-12-54 0 18-4 36-2 54 0zM66 68c-10-22-30-30-46-26 16 6 32 14 46 26zM66 68c4-24 22-34 40-32-16 8-30 18-40 32zM66 68c18-14 40-12 52 2-18-4-34-4-52-2zM66 68c14-4 34 4 40 20-12-10-26-16-40-20z" fill="#2f8f57"/>
-                </g>
-              </svg>
-
-              <svg class="person" viewBox="0 0 320 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-                <g class="person-body">
-                  <path d="M62 180c0-36 26-52 66-58h64c40 6 66 22 66 58z" fill="#e2a100"/>
-                  <path d="M142 122q18 16 36 0" fill="none" stroke="#b98300" stroke-width="5" stroke-linecap="round"/>
-                  <path d="M146 98h28v24c0 10-28 10-28 0z" fill="#d49a76"/>
-                  <ellipse cx="160" cy="78" rx="30" ry="34" fill="#edb891"/>
-                  <path d="M129 80c-5-32 12-45 32-45 22 0 36 14 30 46-3-16-10-24-24-25-16-1-31 6-38 24z" fill="#2a1b14"/>
-                  <path d="M128 82c-3-50 67-50 64 0" fill="none" stroke="#17181b" stroke-width="5" stroke-linecap="round"/>
-                  <rect x="121" y="72" width="11" height="24" rx="5" fill="#17181b"/>
-                  <rect x="188" y="72" width="11" height="24" rx="5" fill="#17181b"/>
-                  <path d="M127 95c1 14 12 17 21 14" fill="none" stroke="#17181b" stroke-width="2.6" stroke-linecap="round"/>
-                  <circle cx="149" cy="108.5" r="3" fill="#17181b"/>
-                  <g class="eyes" fill="#1b1512">
-                    <ellipse cx="150" cy="80" rx="2.7" ry="3.3"/>
-                    <ellipse cx="171" cy="80" rx="2.7" ry="3.3"/>
-                  </g>
-                  <path d="M144 72.5q6-3 11 0M166 72.5q5-3 11 0" fill="none" stroke="#2a1b14" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M153 94q8 7 16 0" fill="none" stroke="#8a3f2c" stroke-width="2.4" stroke-linecap="round"/>
-                </g>
-              </svg>
-
-              <canvas class="clip" id="clip" aria-hidden="true"></canvas>
-
-              <span class="nametag">
-                <span class="mic-badge" id="mic-badge" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11.5a6 6 0 0012 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mic-slash" d="M5 4l14 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-                </span>
-                Vos
-              </span>
-            </div>
-
-            <div class="strip" aria-hidden="true">
-              <div class="tile mini"><span class="avatar" style="--a:#8e4ec6">C</span><span class="nametag">Caro</span></div>
-              <div class="tile mini"><span class="avatar" style="--a:#12a594">N</span><span class="nametag">Nico</span></div>
-              <div class="tile mini"><span class="avatar" style="--a:#d6409f">J</span><span class="nametag">Juli</span></div>
-            </div>
+      <div class="demo-side">
+        <div class="panel" role="group" aria-label="Botonera de la demo">
+          <div class="panel-head">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="panel-title"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></span>
           </div>
-
-          <div class="callbar" aria-hidden="true">
-            <span class="call-btn" id="call-mic">
-              <svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11.5a6 6 0 0012 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mic-slash" d="M5 4l14 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            </span>
-            <span class="call-btn">
-              <svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="12" height="10" rx="2.5" fill="currentColor"/><path d="M15.5 11l5-3v8l-5-3z" fill="currentColor"/></svg>
-            </span>
-            <span class="call-btn call-end">
-              <svg viewBox="0 0 24 24"><path d="M3.5 14.5c5-5 12-5 17 0l-2 2.5-3.5-1.5v-2.5c-2-.7-4-.7-6 0v2.5L5.5 17z" fill="currentColor"/></svg>
-            </span>
-          </div>
+          <div class="pads" id="pads"></div>
         </div>
-
-        <div class="demo-foot">
-          <div class="panel" role="group" aria-label="Botonera de la demo">
-            <div class="panel-head">
-              <span class="dot" aria-hidden="true"></span>
-              <span class="panel-title">Botonera</span>
-            </div>
-            <div class="pads" id="pads"></div>
-          </div>
-          <p class="sr-only" id="status" role="status">En vivo: tu cámara y tu micrófono.</p>
+        <div class="demo-caption">
+          <p class="caption-title">Probala acá</p>
+          <p>Tocá un botón o usá las teclas 1 a 6. Los clips reemplazan tu cámara y silencian tu micrófono; los fondos quedan puestos hasta que los tocás de nuevo.</p>
         </div>
-      </section>
-    </div>
-  </header>
+        <p class="sr-only" id="status" role="status">En vivo: tu cámara y tu micrófono.</p>
+      </div>
+    </section>
 
-  <main id="contenido">
-    <section class="section wrap" id="botones" aria-labelledby="botones-title">
-      <div class="section-head">
+    <section class="section" id="botones" aria-labelledby="botones-title">
+      <div class="column">
         <h2 id="botones-title">Tres tipos de botón</h2>
-        <p>Cada botón lleva el nombre, el color, el archivo y el atajo que quieras. Armás la botonera una vez y queda guardada.</p>
+        <p class="lead">Cada botón lleva el nombre, el color, el archivo y el atajo que quieras. Armás la botonera una vez y queda guardada.</p>
       </div>
 
       <div class="kinds">
         <article class="kind">
-          <span class="chip" style="--c:#e5484d" aria-hidden="true"><b>Clip</b><i>▶</i></span>
-          <div class="kind-body">
+          <div class="kind-tile" style="--c:#e31b23">
+            <span class="kind-glyph" aria-hidden="true">▶</span>
             <h3>Clip</h3>
-            <p>Reemplaza tu cámara por un video con su audio, una imagen o solo un sonido. Mientras dura se silencia tu micrófono. Al terminar vuelven solos tu cámara y tu micrófono, y si lo tocás de nuevo lo cortás antes.</p>
           </div>
-          <ul class="spec">
-            <li><span>Video</span> MP4, WebM</li>
-            <li><span>Audio</span> MP3, WAV, M4A</li>
-            <li><span>Imagen</span> JPG, PNG, WebP</li>
-            <li><span>Opciones</span> volumen, repetir, encuadre</li>
-          </ul>
+          <p>Reemplaza tu cámara por un video con su audio, una imagen o solo un sonido. Mientras dura se silencia tu micrófono. Al terminar vuelven solos tu cámara y tu micrófono, y si lo tocás de nuevo lo cortás antes.</p>
+          <dl class="spec">
+            <div><dt>Video</dt><dd>MP4, WebM</dd></div>
+            <div><dt>Audio</dt><dd>MP3, WAV, M4A</dd></div>
+            <div><dt>Imagen</dt><dd>JPG, PNG, WebP</dd></div>
+            <div><dt>Opciones</dt><dd>Volumen, repetir, encuadre</dd></div>
+          </dl>
         </article>
 
         <article class="kind">
-          <span class="chip" style="--c:#12a594" aria-hidden="true"><b>Fondo</b><i>◐</i></span>
-          <div class="kind-body">
+          <div class="kind-tile" style="--c:#0038a8">
+            <span class="kind-glyph" aria-hidden="true">◐</span>
             <h3>Fondo</h3>
-            <p>Pone una imagen o un video detrás tuyo y recorta tu silueta. Queda activo hasta que lo tocás de nuevo, así que podés tener varios y saltar de uno a otro en plena reunión.</p>
           </div>
-          <ul class="spec">
-            <li><span>Imagen</span> JPG, PNG, WebP</li>
-            <li><span>Video</span> MP4, WebM</li>
-          </ul>
+          <p>Pone una imagen o un video detrás tuyo y recorta tu silueta. Queda activo hasta que lo tocás de nuevo, así que podés tener varios y saltar de uno a otro en plena reunión.</p>
+          <dl class="spec">
+            <div><dt>Imagen</dt><dd>JPG, PNG, WebP</dd></div>
+            <div><dt>Video</dt><dd>MP4, WebM</dd></div>
+          </dl>
         </article>
 
         <article class="kind">
-          <span class="chip" style="--c:#8b8d98" aria-hidden="true"><b>Desenfoque</b><i>◐</i></span>
-          <div class="kind-body">
+          <div class="kind-tile kind-tile-blur">
+            <span class="kind-glyph" aria-hidden="true">◐</span>
             <h3>Desenfoque</h3>
-            <p>Desenfoca lo que hay detrás tuyo. No necesita ningún archivo.</p>
           </div>
-          <ul class="spec">
-            <li><span>Archivo</span> ninguno</li>
-          </ul>
+          <p>Desenfoca lo que hay detrás tuyo. No necesita ningún archivo.</p>
+          <dl class="spec">
+            <div><dt>Archivo</dt><dd>Ninguno</dd></div>
+          </dl>
         </article>
       </div>
     </section>
 
-    <section class="section install" id="instalar" aria-labelledby="instalar-title">
-      <div class="wrap install-grid">
-        <div class="install-aside">
-          <h2 id="instalar-title">Cómo se instala</h2>
-          <p>Todavía no está en la Chrome Web Store, así que se carga a mano. Son cuatro pasos y se hacen una sola vez.</p>
-          <a class="btn btn-ink" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Descargar el ZIP
-          </a>
-        </div>
+    <section class="section column" id="instalar" aria-labelledby="instalar-title">
+      <h2 id="instalar-title">Cómo se instala</h2>
+      <p class="lead">Todavía no está en la Chrome Web Store, así que se carga a mano. Son cuatro pasos y se hacen una sola vez.</p>
 
-        <ol class="steps">
-          <li>
-            <h3>Descargá el ZIP y descomprimilo</h3>
-            <p>Te queda una carpeta <code>botonera-meet</code>. Dejala en un lugar fijo: Chrome la lee desde ahí cada vez que arranca, y si la movés o la borrás la extensión deja de andar.</p>
-          </li>
-          <li>
-            <h3>Abrí la página de extensiones</h3>
-            <p>Pegá esta dirección en la barra de Chrome y activá <strong>Modo de desarrollador</strong>, arriba a la derecha.</p>
-            <p class="copy-row">
-              <code id="ext-url">chrome://extensions</code>
-              <button class="copy" type="button" data-copy="chrome://extensions">Copiar</button>
-            </p>
-          </li>
-          <li>
-            <h3>Cargá la carpeta</h3>
-            <p>Tocá <strong>Cargar descomprimida</strong> y elegí la carpeta <code>botonera-meet</code>.</p>
-          </li>
-          <li>
-            <h3>Armá tus botones y entrá a Meet</h3>
-            <p>Hacé click en el ícono de la extensión para cargar tus clips y fondos. Después entrá a la reunión. Si la pestaña de Meet ya estaba abierta, recargala.</p>
-          </li>
-        </ol>
-      </div>
+      <ol class="points">
+        <li>
+          <h3>Descargá el ZIP y descomprimilo</h3>
+          <p>Te queda una carpeta <code>botonera-meet</code>. Dejala en un lugar fijo: Chrome la lee desde ahí cada vez que arranca, y si la movés o la borrás la extensión deja de andar.</p>
+          <p><a class="text-link" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">Descargar el ZIP</a></p>
+        </li>
+        <li>
+          <h3>Abrí la página de extensiones</h3>
+          <p>Pegá esta dirección en la barra de Chrome y activá <strong>Modo de desarrollador</strong>, arriba a la derecha.</p>
+          <p class="copy-row">
+            <code id="ext-url">chrome://extensions</code>
+            <button class="copy" type="button" data-copy="chrome://extensions">Copiar</button>
+          </p>
+        </li>
+        <li>
+          <h3>Cargá la carpeta</h3>
+          <p>Tocá <strong>Cargar descomprimida</strong> y elegí la carpeta <code>botonera-meet</code>.</p>
+        </li>
+        <li>
+          <h3>Armá tus botones y entrá a Meet</h3>
+          <p>Hacé click en el ícono de la extensión para cargar tus clips y fondos. Después entrá a la reunión. Si la pestaña de Meet ya estaba abierta, recargala.</p>
+        </li>
+      </ol>
     </section>
 
-    <section class="section wrap" id="atajos" aria-label="Atajos de teclado">
+    <section class="section column" id="atajos" aria-labelledby="atajos-title">
+      <h2 id="atajos-title">Atajos de teclado</h2>
       <div class="shortcuts">
         <div class="shortcut">
           <p class="keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>1</kbd></p>
@@ -257,10 +253,8 @@
       </div>
     </section>
 
-    <section class="section wrap two-col" id="preguntas" aria-labelledby="preguntas-title">
-      <div class="section-head">
-        <h2 id="preguntas-title">Preguntas frecuentes</h2>
-      </div>
+    <section class="section column" id="preguntas" aria-labelledby="preguntas-title">
+      <h2 id="preguntas-title">Preguntas frecuentes</h2>
       <div class="faq">
         <details class="faq-item">
           <summary><span>¿Por qué el audio de un clip llega entrecortado?</span></summary>
@@ -294,12 +288,16 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <p><strong>Botonera para Meet</strong> · versión <span data-release="version">0.1.0</span> · <a href="https://github.com/paiput/botonera-meet">Código en GitHub</a></p>
-      <p>Vibecodeado con &lt;3 por <a href="https://lucaspiputto.com">paiput</a></p>
-    </div>
+  <footer class="footer column">
+    <p><a class="footer-mark" href="#"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a></p>
+    <p>Botonera para Meet · versión <span data-release="version">0.1.0</span> · <a href="https://github.com/paiput/botonera-meet">Código en GitHub</a></p>
+    <p>Vibecodeado con &lt;3 por <a href="https://lucaspiputto.com">paiput</a></p>
   </footer>
+
+  <div class="dock" role="complementary" aria-label="Descarga">
+    <span class="dock-meta">Versión <span data-release="version">0.1.0</span></span>
+    <a class="dock-btn" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">Descargar</a>
+  </div>
 
   <script src="main.js" defer></script>
 </body>

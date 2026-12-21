@@ -30,7 +30,13 @@ El workflow del repo regenera ese ZIP en cada push a `main` que toca `extension/
 |---|---|
 | `index.html` | Contenido de la página. |
 | `styles.css` | Estilos. Los colores y tipografías están como variables al principio. |
-| `main.js` | Demo interactiva del hero: dibuja los clips en un canvas y sintetiza los sonidos, sin archivos de medios. |
+| `main.js` | Demo interactiva: dibuja los clips en un canvas y sintetiza los sonidos, sin archivos de medios. |
 | `assets/` | Íconos. |
 
-Recursos externos: las tipografías (Archivo y Chivo Mono) desde Google Fonts y los datos de la última versión desde la API de GitHub.
+Recursos externos: las tipografías y los datos de la última versión, que vienen de la API de GitHub.
+
+## Estilo
+
+Imita a [paisanos.io](https://paisanos.io): fondo `#fafafa`, tinta negra, Söhne para el texto y Exposure para la marca “(Botonera)”, radios de 2px (8px en mobile), texto secundario por opacidad y vidrio esmerilado en la barra de descarga.
+
+Söhne (Klim) y Exposure (205TF) son fuentes comerciales y no están en el repo: se piden a `www.paisanos.io/_next/static/immutable/media/`, que las sirve con CORS abierto. Si paisanos.io cambia esos archivos, la página cae a Helvetica y Georgia, igual que el sitio original. Las mismas URLs están en `extension/options/options.css` y `extension/src/panel.js`.
