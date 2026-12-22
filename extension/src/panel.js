@@ -8,83 +8,60 @@
   const PANEL_KEY = 'panel';
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // Visual language of paisanos.io: Söhne for text, Exposure for the
-  // "(Botonera)" mark, 2px corners on the pads, a dark frosted-glass panel.
-  // The fonts are loaded by loadFonts(); until then (or if they fail) the
-  // stacks fall back to Helvetica and Georgia, as on paisanos.io itself.
-  const SANS = '"Botonera Sohne", "Helvetica Neue", Helvetica, Arial, sans-serif';
-  const SERIF = '"Botonera Exposure", Georgia, serif';
-  const EASE = 'cubic-bezier(.215, .61, .355, 1)';
+  // Visual language of lucaspiputto.com: the system font, black and white
+  // with a warm gray (#989292) for secondary text, #1c1c1c surfaces and 8px
+  // corners. The panel stays dark, as it always sits on top of Meet.
+  const SANS = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace';
+  const MUTED = '#989292';
 
   const CSS = `
     :host { all: initial; position: fixed; left: 0; top: 0; z-index: 2147483647;
-      font: 500 13px/1.1 ${SANS}; letter-spacing: -.02em; color: #fff;
-      -webkit-font-smoothing: antialiased; font-synthesis: none; }
+      font: 400 13px/1.25 ${SANS}; color: #fff; -webkit-font-smoothing: antialiased; }
     * { box-sizing: border-box; }
-    .panel { width: 270px; border-radius: 10px; overflow: hidden; user-select: none;
-      background: color-mix(in srgb, #1a1a1a 86%, transparent);
-      backdrop-filter: blur(8px) saturate(2.15);
-      box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14), 0 18px 40px -16px rgba(0, 0, 0, .7); }
+    .panel { width: 276px; border-radius: 12px; overflow: hidden; user-select: none;
+      background: color-mix(in srgb, #000 86%, transparent);
+      backdrop-filter: blur(12px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 16px 40px -16px rgba(0, 0, 0, .6); }
     .head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; cursor: grab; touch-action: none; }
     .head:active { cursor: grabbing; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .3); flex: none; }
-    .dot.live { background: #18e07a; box-shadow: 0 0 0 3px rgba(24, 224, 122, .2); }
-    .title { flex: 1; font: 400 17px/1 ${SERIF}; letter-spacing: -.02em; }
-    .icon-btn { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #fff; opacity: .5;
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #404040; flex: none; }
+    .dot.live { background: #46a758; box-shadow: 0 0 0 3px rgba(70, 167, 88, .25); }
+    .title { flex: 1; font-size: 14px; font-weight: 600; line-height: 18px; letter-spacing: -.01em; }
+    .icon-btn { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: ${MUTED};
       display: grid; place-items: center; cursor: pointer; padding: 0;
-      transition: opacity .25s ${EASE}, background-color .25s ${EASE}; }
-    .icon-btn:hover { background: rgba(255, 255, 255, .1); opacity: 1; }
-    .icon-btn:focus-visible, .pad:focus-visible, .link:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
-    .note { margin: 0 8px 8px; padding: 8px 9px; border-radius: 2px; background: rgba(255, 255, 255, .08);
-      font-size: 12px; line-height: 1.25; letter-spacing: -.01em; color: rgba(255, 255, 255, .7); }
-    .note.warn { background: rgba(255, 230, 0, .16); color: #ffe600; }
-    .note.error { background: rgba(227, 27, 35, .24); color: #ffb3b6; }
+      transition: color .2s ease-out, background-color .2s ease-out; }
+    .icon-btn:hover { background: #1c1c1c; color: #fff; }
+    .icon-btn:focus-visible, .pad:focus-visible, .link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .note { margin: 0 8px 8px; padding: 8px 10px; border-radius: 8px; background: #1c1c1c;
+      font-size: 12px; line-height: 16px; color: ${MUTED}; }
+    .note.warn { background: rgba(255, 197, 61, .14); color: #ffc53d; }
+    .note.error { background: rgba(229, 72, 77, .18); color: #ff9592; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 8px 8px; }
-    .pad { position: relative; aspect-ratio: 1; min-width: 0; border: 0; border-radius: 2px; padding: 7px 6px 7px 7px; cursor: pointer;
+    .pad { position: relative; aspect-ratio: 1; min-width: 0; border: 0; border-radius: 8px; padding: 8px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
-      text-align: left; overflow: hidden; color: #fff; font: inherit; letter-spacing: inherit;
-      background: color-mix(in srgb, var(--c) 24%, #1f1f1f);
-      transition: transform .16s ${EASE}, background-color .25s ${EASE}; }
-    .pad:hover { background: color-mix(in srgb, var(--c) 38%, #1f1f1f); }
+      text-align: left; overflow: hidden; color: #fff; font: inherit;
+      background: color-mix(in srgb, var(--c) 18%, #1c1c1c);
+      transition: transform .16s cubic-bezier(.23, 1, .32, 1), background-color .2s ease-out; }
+    .pad:hover { background: color-mix(in srgb, var(--c) 30%, #1c1c1c); }
     .pad:active { transform: scale(.96); }
     .pad.on { background: var(--c); color: var(--on, #fff); }
     .pad.dim { opacity: .45; }
-    .name { max-width: 100%; font-size: 12px; font-weight: 500; line-height: 1.1; overflow: hidden; overflow-wrap: break-word; hyphens: auto;
+    .name { max-width: 100%; font-size: 12px; font-weight: 500; line-height: 15px; overflow: hidden; overflow-wrap: break-word; hyphens: auto;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .meta { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 4px;
-      font-size: 10px; line-height: 1; opacity: .5; }
-    .pad.on .meta { opacity: .7; }
-    .key { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      font-size: 10px; line-height: 1; color: ${MUTED}; }
+    .pad.on .meta { color: inherit; opacity: .7; }
+    .key { font-family: ${MONO}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: currentColor; }
-    .empty { padding: 2px 12px 12px; font-size: 12px; line-height: 1.25; color: rgba(255, 255, 255, .6); }
-    .link { border: 0; background: none; padding: 0 0 1px; color: #fff; font: inherit; letter-spacing: inherit; cursor: pointer;
-      text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+    .empty { padding: 2px 12px 12px; font-size: 12px; line-height: 16px; color: ${MUTED}; }
+    .link { border: 0; background: none; padding: 0; color: #fff; font: inherit; cursor: pointer;
+      text-decoration: underline 1px; text-underline-offset: 3px; }
     .collapsed .body, .collapsed .title, .collapsed .gear { display: none; }
     .collapsed.panel { width: auto; }
     .collapsed .head { padding: 4px 4px 4px 10px; }
     @media (prefers-reduced-motion: reduce) { .pad, .icon-btn { transition: none; } }
   `;
-
-  // Söhne and Exposure as served by paisanos.io (CORS open). They are fetched
-  // as bytes and registered with the FontFace API, so Meet's font-src policy
-  // does not apply; the family names are our own so nothing on Meet can pick
-  // them up by accident. Any failure just leaves the fallback stacks.
-  const FONT_BASE = 'https://www.paisanos.io/_next/static/immutable/media/';
-  const FONTS = [
-    ['Botonera Sohne', 'Soehne_Buch.0j322s2ibm76r.woff2', '400'],
-    ['Botonera Sohne', 'Soehne_Kraftig.p.2q8j3n_aw5lp8.woff2', '500'],
-    ['Botonera Exposure', 'Exposure_Neg30.23r_ekm-bpy3m.woff2', '400'],
-  ];
-
-  function loadFonts() {
-    for (const [family, file, weight] of FONTS) {
-      fetch(FONT_BASE + file)
-        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
-        .then((data) => new FontFace(family, data, { weight }).load())
-        .then((face) => document.fonts.add(face))
-        .catch(() => {});
-    }
-  }
 
   const ICONS = {
     gear: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-2.6a7.5 7.5 0 0 0 0-1.8l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-1.6-.9L15.2 3.8h-4l-.4 2.4c-.6.2-1.1.5-1.6.9l-2.3-.9-2 3.4 2 1.5a7.5 7.5 0 0 0 0 1.8l-2 1.5 2 3.4 2.3-.9c.5.4 1 .7 1.6.9l.4 2.4h4l.4-2.4c.6-.2 1.1-.5 1.6-.9l2.3.9 2-3.4-2.1-1.5Z',
@@ -264,7 +241,6 @@
     let stored = null;
     try { stored = (await chrome.storage.local.get(PANEL_KEY))[PANEL_KEY]; } catch {}
     position = { x: null, y: null, collapsed: false, ...(stored || {}) };
-    loadFonts();
 
     host = document.createElement('div');
     host.id = 'botonera-root';
@@ -278,11 +254,11 @@
     collapseBtn = el('button', { class: 'icon-btn', onclick: () => { setCollapsed(!position.collapsed); savePosition(); } });
     const head = el('div', { class: 'head' },
       dot,
-      el('span', { class: 'title' }, '(Botonera)'),
+      el('span', { class: 'title' }, 'Botonera'),
       el('button', { class: 'icon-btn gear', title: 'Configurar botones', 'aria-label': 'Configurar botones', onclick: openOptions }, icon('gear')),
       collapseBtn);
     body = el('div', { class: 'body' });
-    panel = el('div', { class: 'panel', role: 'region', 'aria-label': 'Botonera' }, head, body);
+    panel = el('div', { class: 'panel', lang: 'es', role: 'region', 'aria-label': 'Botonera' }, head, body);
     root.append(panel);
     document.documentElement.append(host);
 

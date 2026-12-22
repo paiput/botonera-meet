@@ -20,6 +20,7 @@
     navShortcuts: 'Shortcuts',
     navFaq: 'FAQ',
 
+    heroTitle: 'Botonera for Meet.',
     tagline: 'The paisano soundboard for your meetings',
     download: 'Download the extension',
     camLabel: 'Your camera in the demo',

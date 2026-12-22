@@ -15,8 +15,7 @@
 
   const DEFAULTS = { enabled: true, monitor: true, buttons: [], panel: null };
 
-  // Plain, saturated tile colors, in the spirit of paisanos.io's case grid.
-  const COLORS = ['#e31b23', '#ff5f00', '#ffe600', '#18e07a', '#00a3a3', '#0038a8', '#7b0fd6', '#e0004d', '#8b8d98'];
+  const COLORS = ['#e5484d', '#f76b15', '#ffc53d', '#46a758', '#12a594', '#3e63dd', '#8e4ec6', '#d6409f', '#8b8d98'];
 
   // Text color for a button painted in `color`: whichever of black or white
   // contrasts more (WCAG relative luminance).

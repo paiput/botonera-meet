@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="title">Botonera para Meet</title>
   <meta name="description" data-i18n-attr="content:description" content="Extensión de Chrome que le suma una botonera a Google Meet: tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
-  <meta name="theme-color" content="#fafafa">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" data-i18n-attr="content:title" content="Botonera para Meet">
   <meta property="og:description" data-i18n-attr="content:ogDescription" content="Tocás un botón y tu cámara pasa a ser un clip con su audio. Al terminar vuelven solos tu cámara y tu micrófono.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://botonera.lucaspiputto.com/">
   <link rel="icon" type="image/png" href="assets/icon-48.png">
   <link rel="apple-touch-icon" href="assets/icon-128.png">
-  <link rel="preconnect" href="https://www.paisanos.io" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="https://www.paisanos.io/_next/static/immutable/media/Soehne_Kraftig.p.2q8j3n_aw5lp8.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="https://www.paisanos.io/_next/static/immutable/media/Exposure_Neg30.23r_ekm-bpy3m.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>
     // Español si el navegador está en español; si no, inglés. ?lang=es|en lo fuerza.
@@ -35,7 +33,7 @@
   <a class="skip" href="#contenido" data-i18n="skip">Saltar al contenido</a>
 
   <header class="top">
-    <a class="logo" href="#" aria-label="Botonera para Meet, inicio" data-i18n-attr="aria-label:home"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a>
+    <a class="logo" href="#" aria-label="Botonera para Meet, inicio" data-i18n-attr="aria-label:home">Botonera</a>
     <nav class="nav" aria-label="Principal" data-i18n-attr="aria-label:navLabel">
       <a href="#botones" data-i18n="navWhat">Qué hace</a>
       <a href="#instalar" data-i18n="navInstall">Cómo se instala</a>
@@ -47,7 +45,7 @@
   <main id="contenido">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 class="wordmark" id="hero-title"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span><sup>Meet</sup></h1>
+        <h1 class="wordmark" id="hero-title" data-i18n="heroTitle">Botonera para Meet.</h1>
         <p class="intro-title" data-i18n="tagline">La botonera paisana para tus reuniones</p>
         <div class="cta">
           <a class="btn" href="https://github.com/paiput/botonera-meet/releases/latest/download/botonera-meet.zip">
@@ -138,45 +136,45 @@
       <div class="column">
         <h2 id="botones-title" data-i18n="kindsTitle">Tres tipos de botón</h2>
         <p class="lead" data-i18n="kindsLead">Cada botón lleva el nombre, el color, el archivo y el atajo que quieras. Armás la botonera una vez y queda guardada.</p>
-      </div>
 
-      <div class="kinds">
-        <article class="kind">
-          <div class="kind-tile" style="--c:#e31b23">
-            <span class="kind-glyph" aria-hidden="true">▶</span>
-            <h3 data-i18n="clip">Clip</h3>
-          </div>
-          <p data-i18n="clipText">Reemplaza tu cámara por un video con su audio, una imagen o solo un sonido. Mientras dura se silencia tu micrófono. Al terminar vuelven solos tu cámara y tu micrófono, y si lo tocás de nuevo lo cortás antes.</p>
-          <dl class="spec">
-            <div><dt>Video</dt><dd>MP4, WebM</dd></div>
-            <div><dt>Audio</dt><dd>MP3, WAV, M4A</dd></div>
-            <div><dt data-i18n="image">Imagen</dt><dd>JPG, PNG, WebP</dd></div>
-            <div><dt data-i18n="options">Opciones</dt><dd data-i18n="optionsList">Volumen, repetir, encuadre</dd></div>
-          </dl>
-        </article>
+        <div class="kinds">
+          <article class="kind">
+            <div class="kind-tile" style="--c:#e5484d">
+              <span class="kind-glyph" aria-hidden="true">▶</span>
+              <h3 data-i18n="clip">Clip</h3>
+            </div>
+            <p data-i18n="clipText">Reemplaza tu cámara por un video con su audio, una imagen o solo un sonido. Mientras dura se silencia tu micrófono. Al terminar vuelven solos tu cámara y tu micrófono, y si lo tocás de nuevo lo cortás antes.</p>
+            <dl class="spec">
+              <div><dt>Video</dt><dd>MP4, WebM</dd></div>
+              <div><dt>Audio</dt><dd>MP3, WAV, M4A</dd></div>
+              <div><dt data-i18n="image">Imagen</dt><dd>JPG, PNG, WebP</dd></div>
+              <div><dt data-i18n="options">Opciones</dt><dd data-i18n="optionsList">Volumen, repetir, encuadre</dd></div>
+            </dl>
+          </article>
 
-        <article class="kind">
-          <div class="kind-tile" style="--c:#0038a8">
-            <span class="kind-glyph" aria-hidden="true">◐</span>
-            <h3 data-i18n="background">Fondo</h3>
-          </div>
-          <p data-i18n="backgroundText">Pone una imagen o un video detrás tuyo y recorta tu silueta. Queda activo hasta que lo tocás de nuevo, así que podés tener varios y saltar de uno a otro en plena reunión.</p>
-          <dl class="spec">
-            <div><dt data-i18n="image">Imagen</dt><dd>JPG, PNG, WebP</dd></div>
-            <div><dt>Video</dt><dd>MP4, WebM</dd></div>
-          </dl>
-        </article>
+          <article class="kind">
+            <div class="kind-tile" style="--c:#3e63dd">
+              <span class="kind-glyph" aria-hidden="true">◐</span>
+              <h3 data-i18n="background">Fondo</h3>
+            </div>
+            <p data-i18n="backgroundText">Pone una imagen o un video detrás tuyo y recorta tu silueta. Queda activo hasta que lo tocás de nuevo, así que podés tener varios y saltar de uno a otro en plena reunión.</p>
+            <dl class="spec">
+              <div><dt data-i18n="image">Imagen</dt><dd>JPG, PNG, WebP</dd></div>
+              <div><dt>Video</dt><dd>MP4, WebM</dd></div>
+            </dl>
+          </article>
 
-        <article class="kind">
-          <div class="kind-tile kind-tile-blur">
-            <span class="kind-glyph" aria-hidden="true">◐</span>
-            <h3 data-i18n="blur">Desenfoque</h3>
-          </div>
-          <p data-i18n="blurText">Desenfoca lo que hay detrás tuyo. No necesita ningún archivo.</p>
-          <dl class="spec">
-            <div><dt data-i18n="file">Archivo</dt><dd data-i18n="none">Ninguno</dd></div>
-          </dl>
-        </article>
+          <article class="kind">
+            <div class="kind-tile kind-tile-blur">
+              <span class="kind-glyph" aria-hidden="true">◐</span>
+              <h3 data-i18n="blur">Desenfoque</h3>
+            </div>
+            <p data-i18n="blurText">Desenfoca lo que hay detrás tuyo. No necesita ningún archivo.</p>
+            <dl class="spec">
+              <div><dt data-i18n="file">Archivo</dt><dd data-i18n="none">Ninguno</dd></div>
+            </dl>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -261,7 +259,7 @@
   </main>
 
   <footer class="footer column">
-    <p><a class="footer-mark" href="#"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></a></p>
+    <p><a class="footer-mark" href="#">Botonera</a></p>
     <p data-i18n="footerMeta">Botonera para Meet · versión <span data-release="version">0.1.0</span> · <a href="https://github.com/paiput/botonera-meet">Código en GitHub</a></p>
     <p data-i18n="footerBy">Vibecodeado con &lt;3 por <a href="https://lucaspiputto.com">paiput</a></p>
     <details class="credits">
@@ -276,7 +274,7 @@
   <div class="panel" id="panel" role="region" aria-label="Botonera de la demo" data-i18n-attr="aria-label:panelLabel">
     <div class="panel-head" id="panel-head">
       <span class="dot" aria-hidden="true"></span>
-      <span class="panel-title"><span aria-hidden="true">(</span>Botonera<span aria-hidden="true">)</span></span>
+      <span class="panel-title">Botonera</span>
       <button class="icon-btn" type="button" id="panel-collapse" aria-label="Minimizar botonera" data-i18n-attr="aria-label:collapse" aria-expanded="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-h" d="M6 12h12"/><path class="icon-v" d="M12 6v12"/></svg>
       </button>

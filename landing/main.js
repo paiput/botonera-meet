@@ -29,11 +29,11 @@
 
   const MEDIA = 'assets/media/';
   const PADS = [
-    { id: 'basta', kind: 'clip', label: 'Basta chicos', color: '#e31b23', type: 'video', src: MEDIA + 'basta-chicos.mp4' },
-    { id: 'tooodo', kind: 'clip', label: 'Tooodo tooodo', color: '#ff5f00', type: 'video', src: MEDIA + 'tooodo-tooodo.mp4' },
-    { id: 'politzia', kind: 'clip', label: 'La politzia', color: '#0038a8', type: 'audio', src: MEDIA + 'la-politzia.mp3' },
-    { id: 'playa', kind: 'background', label: tr('Playa', 'Beach'), color: '#18e07a', type: 'video', src: MEDIA + 'playa.mp4' },
-    { id: 'espacio', kind: 'background', label: tr('Espacio', 'Space'), color: '#7b0fd6', type: 'image', src: MEDIA + 'espacio.jpg' },
+    { id: 'basta', kind: 'clip', label: 'Basta chicos', color: '#e5484d', type: 'video', src: MEDIA + 'basta-chicos.mp4' },
+    { id: 'tooodo', kind: 'clip', label: 'Tooodo tooodo', color: '#f76b15', type: 'video', src: MEDIA + 'tooodo-tooodo.mp4' },
+    { id: 'politzia', kind: 'clip', label: 'La politzia', color: '#3e63dd', type: 'audio', src: MEDIA + 'la-politzia.mp3' },
+    { id: 'playa', kind: 'background', label: tr('Playa', 'Beach'), color: '#46a758', type: 'video', src: MEDIA + 'playa.mp4' },
+    { id: 'espacio', kind: 'background', label: tr('Espacio', 'Space'), color: '#8e4ec6', type: 'image', src: MEDIA + 'espacio.jpg' },
     { id: 'blur', kind: 'blur', label: tr('Desenfoque', 'Blur'), color: '#8b8d98' },
   ];
 

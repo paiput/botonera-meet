@@ -69,6 +69,6 @@ Al agregar o cambiar un texto, marcalo con `data-i18n="clave"` en `index.html` y
 
 ## Estilo
 
-Imita a [paisanos.io](https://paisanos.io): fondo `#fafafa`, tinta negra, Söhne para el texto y Exposure para la marca “(Botonera)”, radios de 2px (8px en mobile), texto secundario por opacidad y vidrio esmerilado en la barra de descarga.
+Imita a [lucaspiputto.com](https://lucaspiputto.com): la fuente del sistema (San Francisco en Mac, Segoe UI en Windows), fondo blanco y texto negro, gris `#989292` para lo secundario, botones grises `#f5f5f5` con esquinas de 8px, etiquetas en forma de pastilla y listas separadas por líneas finas. Sigue el tema del sistema: con el modo oscuro el fondo pasa a negro y las superficies a `#1c1c1c`.
 
-Söhne (Klim) y Exposure (205TF) son fuentes comerciales y no están en el repo: se piden a `www.paisanos.io/_next/static/immutable/media/`, que las sirve con CORS abierto. Si paisanos.io cambia esos archivos, la página cae a Helvetica y Georgia, igual que el sitio original. Las mismas URLs están en `extension/options/options.css` y `extension/src/panel.js`.
+No usa fuentes externas. Los colores de los botones de la demo son los mismos que ofrece la extensión.
