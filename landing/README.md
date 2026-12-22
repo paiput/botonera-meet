@@ -31,7 +31,7 @@ El workflow del repo regenera ese ZIP en cada push a `main` que toca `extension/
 | `index.html` | Contenido de la página. |
 | `styles.css` | Estilos. Los colores y tipografías están como variables al principio. |
 | `i18n.js` | Textos en inglés (ver “Idioma”). |
-| `main.js` | Demo interactiva: la cámara (ilustrada o real), los clips y fondos, el recorte de la silueta y la botonera flotante. |
+| `main.js` | Demo interactiva: la cámara real, los clips y fondos, el recorte de la silueta y la botonera flotante. |
 | `assets/` | Íconos. |
 | `assets/media/` | Clips y fondos de la demo (ver “Demo”). |
 
@@ -39,7 +39,7 @@ Recursos externos: las tipografías, los datos de la última versión (API de Gi
 
 ## Demo
 
-El hero tiene a la derecha un rectángulo que hace de tu cámara en Meet. Arranca con una ilustración; con “Probar con mi cámara” pasa a la cámara real, que se dibuja en un canvas espejado y no sale del navegador. La botonera flota sobre la página: se arrastra desde la cabecera, se minimiza y se minimiza sola cuando la cámara sale de la pantalla (mientras no la toques).
+El hero tiene a la derecha un rectángulo que hace de tu cámara en Meet. Arranca vacío, con una invitación a prender la cámara; con “Probar con mi cámara” aparece tu cámara real, que se dibuja en un canvas espejado y no sale del navegador. La botonera flota sobre la página: se arrastra desde la cabecera, se minimiza y se minimiza sola cuando la cámara sale de la pantalla (mientras no la toques). Los clips se pueden probar sin cámara; los fondos y el desenfoque piden prenderla.
 
 Los botones usan archivos reales de `assets/media/`. Los videos están reducidos a 640×360 (H.264 + AAC) y las imágenes a JPG 1280×720.
 

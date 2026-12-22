@@ -26,6 +26,7 @@
     camLabel: 'Your camera in the demo',
     you: 'You',
     camOn: 'Try it with my camera',
+    camInvite: 'Turn on your camera to see the soundboard in action.',
     camPrivacy: 'The video never leaves your browser: nothing is recorded or uploaded.',
     camOff: 'Turn camera off',
     caption: 'Press a button on the soundboard or use keys 1 to 6. Drag it by the top to move it.',

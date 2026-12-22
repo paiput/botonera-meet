@@ -1,6 +1,6 @@
 // Demo de la landing: imita lo que hace la extensión en Meet.
-// El rectángulo de la derecha es "tu cámara": una ilustración, o tu cámara de
-// verdad si le das permiso. La botonera flota sobre la página y se arrastra
+// El rectángulo de la derecha es "tu cámara": vacío hasta que le das permiso
+// para usar tu cámara de verdad. La botonera flota sobre la página y se arrastra
 // como en Meet. Los clips y fondos son archivos reales (assets/media/).
 (() => {
   'use strict';
@@ -18,6 +18,8 @@
   const camOff = $('cam-off');
   const camPrompt = $('cam-prompt');
   const camNote = $('cam-note');
+  const camInvite = $('cam-invite');
+  const inviteText = camInvite.textContent; // ya traducido: i18n.js corre antes
   const soundTag = $('sound-tag');
   const ctx = camera.getContext('2d');
 
@@ -93,7 +95,7 @@
 
     if (pad.src) {
       pad.media = mediaFor(pad);
-      // Los fondos van debajo de la ilustración; los clips, arriba de todo.
+      // Los fondos van al fondo del rectángulo; los clips, arriba de todo.
       // Un clip de solo audio no se ve: la cámara sigue y suena el clip.
       if (pad.type === 'audio') document.body.append(pad.media);
       else if (pad.kind === 'clip') self.insertBefore(pad.media, self.querySelector('.nametag'));
@@ -116,6 +118,7 @@
 
   function idleText() {
     if (!background) return tr('En vivo: tu cámara y tu micrófono.', 'Live: your camera and mic.');
+    if (!stream) return tr(`Elegiste “${background.label}”. Prendé tu cámara para verlo.`, `You picked “${background.label}”. Turn on your camera to see it.`);
     return background.kind === 'blur'
       ? tr('En vivo, con el fondo desenfocado. Tocá “Desenfoque” de nuevo para sacarlo.', 'Live, with your background blurred. Press “Blur” again to turn it off.')
       : tr(`En vivo, con el fondo “${background.label}”. Tocalo de nuevo para sacarlo.`, `Live, with the “${background.label}” background. Press it again to turn it off.`);
@@ -206,8 +209,16 @@
     } else {
       delete self.dataset.bg;
     }
+    updateInvite();
     if (!takeover) say(background ? idleText() : tr('Fondo sacado. Volvió tu cámara tal cual.', 'Background off. Your camera is back as it was.'), background ? 0 : 2600);
     schedule();
+  }
+
+  // Sin cámara, un fondo o el desenfoque no tienen sobre qué verse: la invitación lo dice.
+  function updateInvite() {
+    if (!background) camInvite.textContent = inviteText;
+    else if (background.kind === 'blur') camInvite.textContent = tr('Prendé tu cámara para ver lo que hay detrás tuyo desenfocado.', 'Turn on your camera to see what’s behind you blurred.');
+    else camInvite.textContent = tr(`Prendé tu cámara para verte con el fondo “${background.label}”.`, `Turn on your camera to see yourself with the “${background.label}” background.`);
   }
 
   function trigger(pad) {
@@ -240,8 +251,8 @@
     } catch (error) {
       camOn.disabled = false;
       note(error && error.name === 'NotAllowedError'
-        ? tr('No diste permiso para la cámara. La demo sigue con la ilustración.', 'Camera permission wasn’t granted. The demo keeps the illustration.')
-        : tr('No se pudo abrir la cámara. La demo sigue con la ilustración.', 'Couldn’t open the camera. The demo keeps the illustration.'));
+        ? tr('No diste permiso para la cámara. Los clips se pueden probar igual.', 'Camera permission wasn’t granted. You can still try the clips.')
+        : tr('No se pudo abrir la cámara. Los clips se pueden probar igual.', 'Couldn’t open the camera. You can still try the clips.'));
       return;
     }
     cameraVideo.srcObject = stream;
@@ -264,7 +275,7 @@
     camPrompt.hidden = false;
     camOff.hidden = true;
     note('');
-    say(tr('Cámara apagada. La demo sigue con la ilustración.', 'Camera off. The demo goes back to the illustration.'), 2600);
+    say(tr('Cámara apagada.', 'Camera off.'), 2600);
   }
 
   camOn.addEventListener('click', startCamera);

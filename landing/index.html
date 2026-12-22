@@ -58,55 +58,6 @@
 
       <div class="cam-wrap">
         <div class="cam" id="self" aria-label="Tu cámara en la demo" data-i18n-attr="aria-label:camLabel" role="img">
-          <svg class="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g class="scene-room">
-              <rect width="320" height="180" fill="#cfd6da"/>
-              <rect x="0" y="150" width="320" height="30" fill="#bcc5ca"/>
-              <!-- ventana -->
-              <rect x="18" y="20" width="74" height="96" rx="3" fill="#f3f8fa"/>
-              <rect x="18" y="20" width="74" height="96" rx="3" fill="none" stroke="#9aa6ad" stroke-width="4"/>
-              <path d="M55 20v96M18 68h74" stroke="#9aa6ad" stroke-width="3"/>
-              <path d="M24 34h25M24 44h25M61 34h25M61 44h25" stroke="#dfe8ec" stroke-width="5" stroke-linecap="round"/>
-              <!-- cuadro -->
-              <rect x="118" y="22" width="40" height="30" fill="#f6f1e4" stroke="#2f3338" stroke-width="3"/>
-              <circle cx="131" cy="35" r="6" fill="#e5484d"/>
-              <path d="M136 46l9-12 9 12z" fill="#3e63dd"/>
-              <!-- estante -->
-              <rect x="214" y="66" width="96" height="6" rx="2" fill="#8a6a4d"/>
-              <rect x="222" y="34" width="9" height="32" fill="#3e63dd"/>
-              <rect x="232" y="40" width="7" height="26" fill="#f76b15"/>
-              <rect x="240" y="30" width="10" height="36" fill="#f3f0e6"/>
-              <rect x="251" y="38" width="8" height="28" fill="#46a758"/>
-              <path d="M262 66l7-30 8 2-6 28z" fill="#8e4ec6"/>
-              <!-- planta -->
-              <path d="M286 66h20l-3-16h-14z" fill="#c8553d"/>
-              <path d="M296 50c-2-14-12-18-16-18 2 8 6 16 16 18zM296 50c0-16 8-24 14-26 0 10-4 20-14 26zM296 50c-6-10-4-22 0-28 4 8 4 20 0 28z" fill="#2f8f57"/>
-              <rect x="214" y="118" width="96" height="6" rx="2" fill="#8a6a4d"/>
-              <rect x="224" y="94" width="34" height="24" rx="2" fill="#2f3338"/>
-              <circle cx="241" cy="106" r="7" fill="#565c63"/>
-              <rect x="266" y="100" width="36" height="18" rx="2" fill="#e9c46a"/>
-            </g>
-          </svg>
-          <svg class="person" viewBox="0 0 320 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-            <g class="person-body">
-              <path d="M62 180c0-36 26-52 66-58h64c40 6 66 22 66 58z" fill="#e2a100"/>
-              <path d="M142 122q18 16 36 0" fill="none" stroke="#b98300" stroke-width="5" stroke-linecap="round"/>
-              <path d="M146 98h28v24c0 10-28 10-28 0z" fill="#d49a76"/>
-              <ellipse cx="160" cy="78" rx="30" ry="34" fill="#edb891"/>
-              <path d="M129 80c-5-32 12-45 32-45 22 0 36 14 30 46-3-16-10-24-24-25-16-1-31 6-38 24z" fill="#2a1b14"/>
-              <path d="M128 82c-3-50 67-50 64 0" fill="none" stroke="#17181b" stroke-width="5" stroke-linecap="round"/>
-              <rect x="121" y="72" width="11" height="24" rx="5" fill="#17181b"/>
-              <rect x="188" y="72" width="11" height="24" rx="5" fill="#17181b"/>
-              <path d="M127 95c1 14 12 17 21 14" fill="none" stroke="#17181b" stroke-width="2.6" stroke-linecap="round"/>
-              <circle cx="149" cy="108.5" r="3" fill="#17181b"/>
-              <g class="eyes" fill="#1b1512">
-                <ellipse cx="150" cy="80" rx="2.7" ry="3.3"/>
-                <ellipse cx="171" cy="80" rx="2.7" ry="3.3"/>
-              </g>
-              <path d="M144 72.5q6-3 11 0M166 72.5q5-3 11 0" fill="none" stroke="#2a1b14" stroke-width="2" stroke-linecap="round"/>
-              <path d="M153 94q8 7 16 0" fill="none" stroke="#8a3f2c" stroke-width="2.4" stroke-linecap="round"/>
-            </g>
-          </svg>
           <canvas class="camera" id="camera" aria-hidden="true"></canvas>
 
           <span class="nametag">
@@ -117,11 +68,12 @@
           </span>
 
           <div class="cam-prompt" id="cam-prompt">
-            <button class="btn btn-light" type="button" id="cam-on">
+            <p class="cam-invite" id="cam-invite" data-i18n="camInvite">Prendé tu cámara para ver la botonera en acción.</p>
+            <button class="btn btn-cam" type="button" id="cam-on">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="12" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 11l5-3v8l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
               <span data-i18n="camOn">Probar con mi cámara</span>
             </button>
-            <p data-i18n="camPrivacy">La imagen no sale de tu navegador: no se graba ni se sube.</p>
+            <p class="cam-privacy" data-i18n="camPrivacy">La imagen no sale de tu navegador: no se graba ni se sube.</p>
           </div>
           <button class="cam-off" type="button" id="cam-off" data-i18n="camOff" hidden>Apagar cámara</button>
           <p class="sound-tag" id="sound-tag" hidden></p>

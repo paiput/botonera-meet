@@ -126,10 +126,12 @@ code {
 
 /* Tu cámara */
 .cam-wrap { display: grid; gap: 12px; min-width: 0; }
+/* Sin cámara el rectángulo queda vacío, con la invitación a prenderla en el centro */
 .cam {
   position: relative; overflow: hidden; aspect-ratio: 16 / 9;
-  border-radius: 12px; background: #000; color: #fff;
+  border-radius: 12px; background: var(--surface); color: var(--fg);
 }
+.cam.live { background: #000; }
 .cam > svg, .cam > canvas, .cam > video, .cam > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cam > video, .cam > img { object-fit: cover; }
 
@@ -137,20 +139,13 @@ code {
 .bg-media, .clip-media { visibility: hidden; }
 .bg-media.shown, .clip-media.shown { visibility: visible; }
 .clip-media { background: #000; }
-.cam[data-bg="background"] .scene { visibility: hidden; }
-.cam[data-bg="blur"] .scene { filter: blur(7px); transform: scale(1.08); }
-.scene { transition: filter .25s ease-out, transform .25s ease-out; }
+/* Un fondo solo tiene sentido detrás tuyo: sin cámara no se muestra */
+.cam:not(.live) .bg-media { visibility: hidden; }
 
-/* Con la cámara prendida, la ilustración se va y queda el lienzo, espejado como en Meet */
+/* Con la cámara prendida aparece el lienzo, espejado como en Meet */
 .camera { visibility: hidden; transform: scaleX(-1); }
 .cam.live .camera { visibility: visible; }
-.cam.live .scene, .cam.live .person { visibility: hidden; }
 .cam.playing { box-shadow: inset 0 0 0 2px #fff; }
-
-.person-body { animation: breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
-.eyes { animation: blink 5.2s infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes breathe { 50% { transform: translateY(1.2px) scale(1.006); } }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.1); } }
 
 .nametag {
   position: absolute; left: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
@@ -165,19 +160,20 @@ code {
 .mic-badge.muted { background: #e5484d; }
 
 .cam-prompt {
-  position: absolute; right: 12px; top: 12px; z-index: 3;
-  display: grid; justify-items: end; gap: 6px; max-width: 260px; text-align: right;
+  position: absolute; inset: 0; z-index: 3;
+  display: grid; place-content: center; justify-items: center; gap: 12px;
+  padding: 24px; text-align: center;
 }
 .cam-prompt[hidden], .cam.playing .cam-prompt { display: none; }
-.cam-prompt p {
-  padding: 4px 8px; border-radius: 6px; background: #00000080;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  font-size: 12px; line-height: 16px; color: #fff;
-}
-/* Sobre la cámara el botón es siempre blanco, con cualquier tema */
-.btn-light { background: #fff; color: #000; font-size: 14px; line-height: 18px; padding: 8px 12px; }
-@media (hover: hover) { .btn-light:hover { background: #e5e5e5; } }
-.btn-light:active { background: #e5e5e5; }
+/* En pantallas anchas la botonera arranca sobre la esquina de abajo a la derecha:
+   el texto se corre a la izquierda para que no lo tape */
+@media (min-width: 768px) { .cam-prompt { padding-right: 216px; } }
+.cam-invite { max-width: 22em; font-size: 16px; line-height: 1.4; text-wrap: balance; }
+.cam-privacy { max-width: 26em; font-size: 13px; line-height: 18px; color: var(--muted); text-wrap: balance; }
+/* Sobre el gris del rectángulo, el botón va con el color del fondo y un borde */
+.btn-cam { background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); font-size: 14px; line-height: 18px; padding: 8px 12px; }
+@media (hover: hover) { .btn-cam:hover { background: var(--surface-hover); } }
+.btn-cam:active { background: var(--surface-hover); }
 .cam-off {
   position: absolute; right: 12px; top: 12px; z-index: 3;
   padding: 6px 10px; border: 0; border-radius: 6px; cursor: pointer;
@@ -392,8 +388,9 @@ kbd {
   h2 { font-size: 30px; line-height: 36px; }
   .hero { padding-top: 40px; padding-bottom: 48px; }
   .cam { border-radius: var(--radius); }
-  .cam-prompt { left: 12px; justify-items: stretch; max-width: none; text-align: left; }
-  .cam-prompt .btn { justify-content: center; }
+  .cam-prompt { gap: 8px; padding: 12px; }
+  .cam-invite { font-size: 15px; }
+  .cam-privacy { font-size: 12px; line-height: 16px; }
   .cam-caption { max-width: none; }
   .panel { width: calc(100vw - 32px); }
   .pads { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -413,6 +410,5 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .person-body, .eyes { animation: none; }
-  .btn, .pad, .scene, .faq-item summary::after, .nav a, .text-link, .copy, .dock-btn, .icon-btn, .cam-off, .footer a, .credits summary { transition: none; }
+  .btn, .pad, .faq-item summary::after, .nav a, .text-link, .copy, .dock-btn, .icon-btn, .cam-off, .footer a, .credits summary { transition: none; }
 }
