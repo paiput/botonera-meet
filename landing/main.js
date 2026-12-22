@@ -453,13 +453,16 @@
   }
 
   // Al cargar, la botonera se apoya sobre la esquina inferior derecha de la cámara, asomando
-  // por debajo; en pantallas angostas, abajo a la izquierda, arriba de la barra de descarga.
+  // hacia afuera y siempre por debajo de la invitación a prender la cámara, para no taparla.
+  // En pantallas angostas va abajo a la izquierda, arriba de la barra de descarga.
   function initialPlace() {
     const rect = panel.getBoundingClientRect();
     const cam = self.getBoundingClientRect();
     if (window.innerWidth > 760 && cam.bottom > 0 && cam.top < window.innerHeight) {
-      position.x = cam.right - rect.width + 24;
-      position.y = cam.bottom - rect.height * 0.6;
+      const privacy = camPrompt.hidden ? null : camPrompt.querySelector('.cam-privacy');
+      const clear = privacy ? privacy.getBoundingClientRect().bottom + 16 : 0;
+      position.x = cam.right - rect.width * 0.5;
+      position.y = Math.max(cam.bottom - rect.height * 0.4, clear);
     } else {
       // Debajo del texto de la cámara si entra; si no, abajo de todo.
       const wrap = self.parentElement.getBoundingClientRect();

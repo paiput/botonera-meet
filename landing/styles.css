@@ -165,9 +165,6 @@ code {
   padding: 24px; text-align: center;
 }
 .cam-prompt[hidden], .cam.playing .cam-prompt { display: none; }
-/* En pantallas anchas la botonera arranca sobre la esquina de abajo a la derecha:
-   el texto se corre a la izquierda para que no lo tape */
-@media (min-width: 768px) { .cam-prompt { padding-right: 216px; } }
 .cam-invite { max-width: 22em; font-size: 16px; line-height: 1.4; text-wrap: balance; }
 .cam-privacy { max-width: 26em; font-size: 13px; line-height: 18px; color: var(--muted); text-wrap: balance; }
 /* Sobre el gris del rectángulo, el botón va con el color del fondo y un borde */
