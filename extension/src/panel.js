@@ -8,49 +8,59 @@
   const PANEL_KEY = 'panel';
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  // Visual language of lucaspiputto.com: the system font, black and white
+  // with a warm gray (#989292) for secondary text, #1c1c1c surfaces and 8px
+  // corners. The panel stays dark, as it always sits on top of Meet.
+  const SANS = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace';
+  const MUTED = '#989292';
+
   const CSS = `
     :host { all: initial; position: fixed; left: 0; top: 0; z-index: 2147483647;
-      font: 13px/1.3 "Google Sans Text", "Google Sans", Roboto, system-ui, sans-serif; color: #e8eaed; }
+      font: 400 13px/1.25 ${SANS}; color: #fff; -webkit-font-smoothing: antialiased; }
     * { box-sizing: border-box; }
-    .panel { width: 270px; background: rgba(32, 33, 36, .95); backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, .1); border-radius: 16px;
-      box-shadow: 0 10px 32px rgba(0, 0, 0, .5); overflow: hidden; user-select: none; }
-    .head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; cursor: grab; touch-action: none; }
+    .panel { width: 276px; border-radius: 12px; overflow: hidden; user-select: none;
+      background: color-mix(in srgb, #000 86%, transparent);
+      backdrop-filter: blur(12px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 16px 40px -16px rgba(0, 0, 0, .6); }
+    .head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; cursor: grab; touch-action: none; }
     .head:active { cursor: grabbing; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #5f6368; flex: none; }
-    .dot.live { background: #34c759; box-shadow: 0 0 0 3px rgba(52, 199, 89, .22); }
-    .title { flex: 1; font-weight: 600; letter-spacing: .01em; }
-    .icon-btn { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: #bdc1c6;
-      display: grid; place-items: center; cursor: pointer; padding: 0; }
-    .icon-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-    .icon-btn:focus-visible, .pad:focus-visible, .link:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
-    .note { margin: 0 10px 8px; padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, .06);
-      color: #bdc1c6; font-size: 12px; }
-    .note.warn { background: rgba(255, 197, 61, .14); color: #ffd666; }
-    .note.error { background: rgba(229, 72, 77, .18); color: #ff9a9e; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 10px 10px; }
-    .pad { position: relative; aspect-ratio: 1; min-width: 0; border: 0; border-radius: 12px; padding: 5px 5px 6px 6px; cursor: pointer;
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #404040; flex: none; }
+    .dot.live { background: #46a758; box-shadow: 0 0 0 3px rgba(70, 167, 88, .25); }
+    .title { flex: 1; font-size: 14px; font-weight: 600; line-height: 18px; letter-spacing: -.01em; }
+    .icon-btn { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: ${MUTED};
+      display: grid; place-items: center; cursor: pointer; padding: 0;
+      transition: color .2s ease-out, background-color .2s ease-out; }
+    .icon-btn:hover { background: #1c1c1c; color: #fff; }
+    .icon-btn:focus-visible, .pad:focus-visible, .link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .note { margin: 0 8px 8px; padding: 8px 10px; border-radius: 8px; background: #1c1c1c;
+      font-size: 12px; line-height: 16px; color: ${MUTED}; }
+    .note.warn { background: rgba(255, 197, 61, .14); color: #ffc53d; }
+    .note.error { background: rgba(229, 72, 77, .18); color: #ff9592; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 8px 8px; }
+    .pad { position: relative; aspect-ratio: 1; min-width: 0; border: 0; border-radius: 8px; padding: 8px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
       text-align: left; overflow: hidden; color: #fff; font: inherit;
-      background: color-mix(in srgb, var(--c) 24%, #2a2b2e);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent);
-      transition: transform .08s ease-out, background .12s ease-out; }
-    .pad:hover { background: color-mix(in srgb, var(--c) 38%, #2a2b2e); }
+      background: color-mix(in srgb, var(--c) 18%, #1c1c1c);
+      transition: transform .16s cubic-bezier(.23, 1, .32, 1), background-color .2s ease-out; }
+    .pad:hover { background: color-mix(in srgb, var(--c) 30%, #1c1c1c); }
     .pad:active { transform: scale(.96); }
-    .pad.on { background: var(--c); box-shadow: inset 0 0 0 2px #fff; }
-    .pad.dim { opacity: .55; }
-    .name { max-width: 100%; font-size: 11px; font-weight: 600; line-height: 1.15; overflow: hidden; overflow-wrap: break-word; hyphens: auto;
+    .pad.on { background: var(--c); color: var(--on, #fff); }
+    .pad.dim { opacity: .45; }
+    .name { max-width: 100%; font-size: 12px; font-weight: 500; line-height: 15px; overflow: hidden; overflow-wrap: break-word; hyphens: auto;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .meta { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 4px;
-      font-size: 10px; opacity: .85; }
-    .key { font-family: ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #fff; }
-    .empty { padding: 4px 14px 14px; color: #bdc1c6; font-size: 12px; }
-    .link { border: 0; background: none; padding: 0; color: #8ab4f8; font: inherit; cursor: pointer; text-decoration: underline; }
+      font-size: 10px; line-height: 1; color: ${MUTED}; }
+    .pad.on .meta { color: inherit; opacity: .7; }
+    .key { font-family: ${MONO}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: currentColor; }
+    .empty { padding: 2px 12px 12px; font-size: 12px; line-height: 16px; color: ${MUTED}; }
+    .link { border: 0; background: none; padding: 0; color: #fff; font: inherit; cursor: pointer;
+      text-decoration: underline 1px; text-underline-offset: 3px; }
     .collapsed .body, .collapsed .title, .collapsed .gear { display: none; }
-    .collapsed.panel { width: auto; border-radius: 999px; }
-    .collapsed .head { padding: 6px 6px 6px 12px; }
-    @media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
+    .collapsed.panel { width: auto; }
+    .collapsed .head { padding: 4px 4px 4px 10px; }
+    @media (prefers-reduced-motion: reduce) { .pad, .icon-btn { transition: none; } }
   `;
 
   const ICONS = {
@@ -183,7 +193,7 @@
     if (bar) activeBar = bar;
     return el('button', {
       class: 'pad' + (on ? ' on' : '') + (needsMedia ? ' dim' : ''),
-      vars: { '--c': button.color },
+      vars: { '--c': button.color, '--on': Store.inkFor(button.color) },
       'aria-pressed': on ? 'true' : 'false',
       title: needsMedia ? 'Falta cargar el archivo' : (isClip ? 'Clip' : 'Fondo') + (hotkey ? ` · ${hotkey}` : ''),
       onclick: () => B.engine.trigger(button.id),
@@ -248,7 +258,7 @@
       el('button', { class: 'icon-btn gear', title: 'Configurar botones', 'aria-label': 'Configurar botones', onclick: openOptions }, icon('gear')),
       collapseBtn);
     body = el('div', { class: 'body' });
-    panel = el('div', { class: 'panel', role: 'region', 'aria-label': 'Botonera' }, head, body);
+    panel = el('div', { class: 'panel', lang: 'es', role: 'region', 'aria-label': 'Botonera' }, head, body);
     root.append(panel);
     document.documentElement.append(host);
 

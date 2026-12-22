@@ -138,7 +138,7 @@
 
   function tile(button) {
     const type = Store.mediaType(button.mediaType);
-    const node = el('div', { class: 'tile', vars: { '--c': button.color } }, button.label || 'Sin nombre');
+    const node = el('div', { class: 'tile', vars: { '--c': button.color, '--on': Store.inkFor(button.color) } }, button.label || 'Sin nombre');
     if (!button.mediaId || !type) return node;
     previewUrl(button.mediaId).then((url) => {
       if (!url || !node.isConnected) return;
